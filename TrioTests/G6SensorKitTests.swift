@@ -157,9 +157,9 @@ private enum G6Fixture {
             $0.shareUploadEnabled = true
             $0.watchDirectReadEnabled = true
             $0.algorithmStateRawValue = 6
-            $0.batteryVoltageA = 300
-            $0.batteryVoltageB = 290
-            $0.lastBatteryReadDate = Date()
+            $0.battery = G6BatteryStatus(
+                voltageA: 300, voltageB: 290, resistance: 700, runtimeDays: nil, temperature: nil, date: Date()
+            )
             $0.pendingCommands = [Command.stopSensor(at: Date()).rawValue]
         })
 
@@ -170,8 +170,8 @@ private enum G6Fixture {
         let local = [
             "peripheralIdentifier", "transmitterStartDate", "sensorStartDate", "sensorCode", "latestReading",
             "recentReadings", "firmwareVersion", "shareUploadEnabled", "watchDirectReadEnabled", "algorithmState",
-            "batteryVoltageA", "batteryVoltageB", "lastBatteryReadDate", "pendingCommands", "setupStep",
-            "undeliveredCommand", "lastSessionStartFailure"
+            "battery", "pendingCommands", "setupStep",
+            "undeliveredCommands", "lastSessionStartFailure"
         ]
         for key in local {
             #expect(export.state[key] == nil, "\(key) is local to the phone and must not be exported")
@@ -195,12 +195,9 @@ private enum G6Fixture {
             $0.sensorStartDate = now.addingTimeInterval(-.hours(30) + 1)
             $0.latestReading = G6Fixture.reading(at: now)
             $0.recentReadings = [G6Fixture.reading(at: now.addingTimeInterval(-300)), G6Fixture.reading(at: now)]
-            $0.batteryVoltageA = 301
-            $0.batteryVoltageB = 289
-            $0.batteryResistance = 700
-            $0.batteryRuntimeDays = 20
-            $0.batteryTemperature = 30
-            $0.lastBatteryReadDate = now
+            $0.battery = G6BatteryStatus(
+                voltageA: 301, voltageB: 289, resistance: 700, runtimeDays: 20, temperature: 30, date: now
+            )
             $0.peripheralIdentifier = UUID()
             $0.firmwareVersion = "1.2.3.4"
             $0.sensorCode = "5915"
@@ -320,7 +317,7 @@ private enum G6Fixture {
         #expect(watch.state.pendingCommands.isEmpty)
         #expect(watch.state.sensorCode == nil)
         #expect(watch.state.sensorStartDate == nil)
-        #expect(watch.state.undeliveredCommand == nil)
+        #expect(watch.state.undeliveredCommands.isEmpty)
     }
 
     @Test("An adopted manager restored from its rawState is still another controller's") func adoptedSurvivesRelaunch() throws {
@@ -397,12 +394,9 @@ private enum G6Fixture {
             $0.algorithmStateRawValue = 6
             $0.pendingCommands = [Command.stopSensor(at: now).rawValue]
             $0.lastSessionStartFailure = "synthetic failure"
-            $0.batteryVoltageA = 300
-            $0.batteryVoltageB = 290
-            $0.batteryResistance = 700
-            $0.batteryRuntimeDays = 20
-            $0.batteryTemperature = 30
-            $0.lastBatteryReadDate = now
+            $0.battery = G6BatteryStatus(
+                voltageA: 300, voltageB: 290, resistance: 700, runtimeDays: 20, temperature: 30, date: now
+            )
         }
         state.configuredByAnotherController = true
         state.watchDirectReadEnabled = true
@@ -466,6 +460,19 @@ private enum G6Fixture {
             #expect(state.transmitterSlot == .default)
             #expect(!state.configuredByAnotherController)
             #expect(!state.watchDirectReadEnabled)
+        }
+    }
+
+    @Test("CGMBLEKit's no-session offset migrates to no session") func legacyNoSession() throws {
+        let activation = Date(timeIntervalSince1970: 1_700_000_000)
+        for offset in [UInt32.max as Any, Int(UInt32.max) as Any] {
+            let legacy: [String: Any] = [
+                "transmitterID": G6Fixture.transmitterID,
+                "transmitterStartDate": activation,
+                "sensorStartOffset": offset
+            ]
+            let state = try #require(G6CGMManagerState(rawValue: legacy))
+            #expect(state.sensorStartDate == nil)
         }
     }
 
@@ -654,12 +661,14 @@ private final class G6StubSession: TransmitterSessioning {
         let direct = NativeG6Manager(state: G6Fixture.state())
         #expect(CGMManagerAlertOwnership.owningApp(manager: direct, sourceType: .plugin) == nil)
         #expect(!CGMManagerAlertOwnership.providesOwnGlucoseAlerts(manager: direct, sourceType: .plugin))
+        #expect(!direct.providesOwnGlucoseAlerts)
 
         let passive = NativeG6Manager(state: G6Fixture.state(passive: true))
         let app = try #require(CGMManagerAlertOwnership.owningApp(manager: passive, sourceType: .plugin))
         #expect(app.name == "Dexcom G6 / One")
         #expect(app.deepLink == URL(string: "dexcomg6://"))
         #expect(CGMManagerAlertOwnership.providesOwnGlucoseAlerts(manager: passive, sourceType: .plugin))
+        #expect(passive.providesOwnGlucoseAlerts)
 
         direct.setPassiveModeEnabled(true)
         #expect(CGMManagerAlertOwnership.owningApp(manager: direct, sourceType: .plugin) != nil)
