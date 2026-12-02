@@ -33,6 +33,21 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "error-summary", tier: .a) {
             ErrorSummarySpecimen()
+        },
+        GallerySpecimen(id: "account-login", tier: .b) {
+            AccountLoginSpecimen()
+        },
+        GallerySpecimen(id: "scanner", tier: .b) {
+            ScannerSpecimen()
+        },
+        GallerySpecimen(id: "guide-carousel", tier: .b) {
+            GuideCarouselSpecimen()
+        },
+        GallerySpecimen(id: "callout", tier: .b) {
+            CalloutSpecimen()
+        },
+        GallerySpecimen(id: "setup-complete", tier: .a) {
+            SetupCompleteSpecimen()
         }
     ]
 }

@@ -1,3 +1,4 @@
+import LoopKitUI
 import SnapshotTesting
 import SwiftUI
 import UIKit
@@ -38,6 +39,10 @@ import XCTest
     static let measurementSlack: CGFloat = 24
 
     // MARK: Fixed locale and calendar
+
+    /// The host app's name, as the kits read it from `\.appName`. LoopKitUI
+    /// defaults it to "Loop", which is wrong in a Trio gallery.
+    static let appName = "Trio"
 
     static let locale = Locale(identifier: "en_US")
     static let timeZone = TimeZone(identifier: "UTC")!
@@ -105,6 +110,7 @@ import XCTest
     /// subviews agree.
     static func pinned<Content: View>(_ content: Content, style: Style) -> some View {
         content
+            .environment(\.appName, appName)
             .environment(\.locale, locale)
             .environment(\.calendar, calendar)
             .environment(\.timeZone, timeZone)
