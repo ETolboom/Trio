@@ -1,35 +1,30 @@
-import SwiftUI
 import XCTest
 
-@testable import G7SensorKitUI
-
-/// GALLERY: lifecycle-bar
+/// The harness smoke test.
 ///
-/// Source: `G7SensorKit/G7SensorKitUI/Views/G7LifecycleBar.swift` (G7LifecycleBar)
+/// It used to render `G7LifecycleBar` itself, as the first proof that the SPM
+/// dependency, the framework links and the pinned renderer worked. Now that
+/// `GalleryIndexTests` renders every registered specimen - including
+/// `lifecycle-bar`, which is the same view - this file only checks the harness
+/// itself, so the two never write the same reference file.
 ///
-/// Tier: A - renders the kit's own view via `@testable import`.
-///
-/// The smoke specimen: it proves the harness end to end (SPM dependency,
-/// framework links, pinned render, committed references) before the other
-/// candidates land. Provenance lives in this doc comment, not in a `//` file
-/// header, because the Swiftformat build phase strips file headers.
+/// Kept (rather than deleted) because the harness unit's accept gate names this
+/// class and is re-run when the lane lands.
 @MainActor final class GallerySmokeTests: XCTestCase {
-    /// The bar at three fixed points of a session: early, mid, complete.
-    private var lifecycleBars: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            G7LifecycleBar(progress: 0.18, color: .green)
-            G7LifecycleBar(progress: 0.62, color: .orange)
-            G7LifecycleBar(progress: 1.0, color: .red)
-        }
+    func testHarnessIsPinned() {
+        XCTAssertEqual(GallerySnapshot.screenSize, CGSize(width: 393, height: 852))
+        XCTAssertEqual(GallerySnapshot.scale, 2)
+        XCTAssertEqual(GallerySnapshot.contentWidth, 343)
+        XCTAssertEqual(GallerySnapshot.locale.identifier, "en_US")
+        XCTAssertEqual(GallerySnapshot.timeZone.secondsFromGMT(), 0)
+        XCTAssertEqual(GallerySnapshot.calendar.identifier, .gregorian)
+        XCTAssertEqual(GallerySnapshot.Style.allCases, [.light, .dark])
     }
 
-    func testLifecycleBar() {
-        for style in GallerySnapshot.Style.allCases {
-            GallerySnapshot.assertFragment(
-                lifecycleBars,
-                candidate: "lifecycle-bar",
-                style: style
-            )
-        }
+    func testLifecycleBarIsRegistered() {
+        let specimen = GalleryRegistry.specimens.first { $0.id == "lifecycle-bar" }
+        XCTAssertNotNil(specimen, "lifecycle-bar is not registered")
+        XCTAssertEqual(specimen?.tier, .a)
+        XCTAssertNotNil(GalleryRegistry.candidate("lifecycle-bar"))
     }
 }

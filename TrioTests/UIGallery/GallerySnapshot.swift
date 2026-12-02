@@ -31,6 +31,12 @@ import XCTest
     /// Fragment content width: 393pt screen minus the grouped-list inset.
     static let contentWidth: CGFloat = 343
 
+    /// One body line of slack on top of the measured height. `sizeThatFits`
+    /// can report a height one line short of what the render needs, and a Text
+    /// truncates to the height it is given, so without the slack the last line
+    /// of a long message ends in an ellipsis. The cost is 24pt of background.
+    static let measurementSlack: CGFloat = 24
+
     // MARK: Fixed locale and calendar
 
     static let locale = Locale(identifier: "en_US")
@@ -132,11 +138,24 @@ import XCTest
         controller.view.backgroundColor = .clear
         controller.view.isOpaque = false
 
+        // Measure with the same traits the render will use. An off-window
+        // controller otherwise measures at scale 1 with no size class, and a
+        // paragraph that fits at one scale can need another line at 2x; the
+        // render then truncates it to the shorter measured height.
+        controller.view.traitOverrides.userInterfaceStyle = style.userInterfaceStyle
+        controller.view.traitOverrides.displayScale = scale
+        controller.view.traitOverrides.horizontalSizeClass = .compact
+        controller.view.traitOverrides.verticalSizeClass = .regular
+        controller.view.traitOverrides.preferredContentSizeCategory = .large
+
         // The fragment decides its own height; the width is the pinned screen.
+        // Measure against an expanded height, not the compressed one: compressed
+        // asks for the smallest size that fits, which for text means one
+        // truncated line per message, and the render then keeps that truncation.
         let fitted = controller.sizeThatFits(
-            in: CGSize(width: screenSize.width, height: UIView.layoutFittingCompressedSize.height)
+            in: CGSize(width: screenSize.width, height: UIView.layoutFittingExpandedSize.height)
         )
-        let height = max(1, ceil(fitted.height))
+        let height = max(1, ceil(fitted.height) + measurementSlack)
 
         let snapshotsDirectory = URL(fileURLWithPath: "\(file)")
             .deletingLastPathComponent()
