@@ -38,8 +38,8 @@ DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY = Path("TrioTests/UIGallery/GalleryRegistry.swift")
 DEFAULT_INVENTORY = Path("TrioTests/UIGallery/INVENTORY.md")
 
-SOURCE_RE = re.compile(r'GallerySource\(path: "([^"]+)", symbol: "([^"]+)"\)')
-SYMBOL_RE = re.compile(r'GalleryLoopKitSymbol\(name: "([^"]+)", module: "([^"]+)"\)')
+SOURCE_RE = re.compile(r'GallerySource\(\s*path:\s*"([^"]+)",\s*symbol:\s*"([^"]+)"\s*,?\s*\)')
+SYMBOL_RE = re.compile(r'GalleryLoopKitSymbol\(\s*name:\s*"([^"]+)",\s*module:\s*"([^"]+)"\s*,?\s*\)')
 TIER_RE = re.compile(r"^\s*tier:\s*\.([ab])\s*,\s*$", re.MULTILINE)
 
 
@@ -86,7 +86,9 @@ def _field(block: str, name: str) -> str:
 
 
 def parse_registry(path: Path) -> list[dict]:
-    text = path.read_text(encoding="utf-8")
+    # Comments are stripped first: doc comments mention GalleryCandidate(...)
+    # and must not be mistaken for entries.
+    text = strip_comments(path.read_text(encoding="utf-8"))
     if "static let candidates: [GalleryCandidate] = [" not in text:
         raise ManifestError(f"{path}: no candidates array found")
 

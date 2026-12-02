@@ -1,25 +1,3 @@
-//
-//  GalleryRegistry.swift
-//  TrioTests/UIGallery
-//
-//  Phase 1 UI inventory: the 16 approved candidates, as data.
-//
-//  This file is the single source of truth for the inventory and for the
-//  generated gallery index. `tools/port_manifest.py` parses it, scans the
-//  cited sources, and writes the port manifest into INVENTORY.md; run
-//  `python3 TrioTests/UIGallery/tools/port_manifest.py --check` to verify it
-//  has not drifted.
-//
-//  Keep every literal on one line and do not use double quotes inside a
-//  value: the scanner reads these fields with a line-oriented parser.
-//
-//  Tier A renders the kit's own view (internal but constructible, reached
-//  with @testable import). Tier B is a specimen wrapper in the test target
-//  that recomposes a private helper or a method inside a larger screen with
-//  fixed data. A wrong-looking render is therefore a wrapper problem, not a
-//  verdict on the component.
-//
-
 import Foundation
 
 enum GalleryTier: String, CaseIterable {
@@ -68,8 +46,26 @@ struct GalleryCandidate: Identifiable {
     let loopKitSymbols: [GalleryLoopKitSymbol]
 }
 
+/// The Phase 1 UI inventory: the 16 approved candidates, as data.
+///
+/// This type is the single source of truth for the inventory and for the
+/// generated gallery index. `tools/port_manifest.py` parses it, scans the
+/// cited sources, and writes the port manifest into INVENTORY.md; run
+/// `python3 TrioTests/UIGallery/tools/port_manifest.py --check` to verify it
+/// has not drifted.
+///
+/// Two rules keep the scanner able to read this file through swiftformat:
+/// keep every field literal inside a `GalleryCandidate(...)` (long string
+/// values on one line, no double quotes inside a value), and do not rename the
+/// field labels. The scanner's patterns tolerate the formatter wrapping calls
+/// across lines.
+///
+/// Tier A renders the kit's own view (internal but constructible, reached with
+/// `@testable import`). Tier B is a specimen wrapper in the test target that
+/// recomposes a private helper or a method inside a larger screen with fixed
+/// data, so a wrong-looking render is a wrapper problem, not a verdict on the
+/// component.
 enum GalleryRegistry {
-
     /// The 16 approved candidates, in the order the plan lists them.
     static let candidates: [GalleryCandidate] = [
         GalleryCandidate(
@@ -82,11 +78,14 @@ enum GalleryRegistry {
             portCost: "free - Color, Capsule and ProgressView only",
             sources: [
                 GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/G7LifecycleBar.swift", symbol: "G7LifecycleBar"),
-                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift", symbol: "sensorLifecycleRow"),
-                GallerySource(path: "LibreLoop/LibreLoopUI/Views/LibreLoopLifecycleBar.swift", symbol: "LibreLoopLifecycleBar"),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift",
+                    symbol: "sensorLifecycleRow"
+                ),
+                GallerySource(path: "LibreLoop/LibreLoopUI/Views/LibreLoopLifecycleBar.swift", symbol: "LibreLoopLifecycleBar")
             ],
             loopKitSymbols: [
-                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -100,11 +99,11 @@ enum GalleryRegistry {
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift", symbol: "sensorStatusRow"),
                 GallerySource(path: "SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift", symbol: "SyaiSensorStatusDisplay"),
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView")
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -117,10 +116,10 @@ enum GalleryRegistry {
             portCost: "low - the only LoopKitUI dependency is GuidanceColors",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift", symbol: "SyaiSensorStatusDisplay"),
-                GallerySource(path: "AccuChekKit/AccuChekUI/Models/SensorStatusDisplay.swift", symbol: "SensorStatusDisplay"),
+                GallerySource(path: "AccuChekKit/AccuChekUI/Models/SensorStatusDisplay.swift", symbol: "SensorStatusDisplay")
             ],
             loopKitSymbols: [
-                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -132,13 +131,19 @@ enum GalleryRegistry {
             kitSpecific: "The copy, and whether a given error is critical or normal, stays with the kit.",
             portCost: "low - GuidanceColors for the icon colour",
             sources: [
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift", symbol: "ErrorView"),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift",
+                    symbol: "ErrorView"
+                ),
                 GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsertCannulaView.swift", symbol: "ErrorView"),
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitRefillReservoirCannula.swift", symbol: "DanaKitRefillReservoirCannula"),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitRefillReservoirCannula.swift",
+                    symbol: "DanaKitRefillReservoirCannula"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -151,14 +156,14 @@ enum GalleryRegistry {
             portCost: "low - own button style and spinner",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift", symbol: "SyaiLoginView"),
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift", symbol: "G7ShareSignInView"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift", symbol: "G7ShareSignInView")
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "dismissAction", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -173,13 +178,19 @@ enum GalleryRegistry {
                 GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift", symbol: "DanaKitScanView"),
                 GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
                 GallerySource(path: "AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift", symbol: "ScanView"),
-                GallerySource(path: "EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift", symbol: "EversenseScanView"),
-                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift", symbol: "SyaiApplicatorScannerView"),
+                GallerySource(
+                    path: "EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift",
+                    symbol: "EversenseScanView"
+                ),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift",
+                    symbol: "SyaiApplicatorScannerView"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "isPresented", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "dismissAction", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -192,14 +203,23 @@ enum GalleryRegistry {
             portCost: "low - own primary button replaces ActionButtonStyle",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift", symbol: "stepCard"),
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift", symbol: "G7ApplyStepsView"),
-                GallerySource(path: "AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift", symbol: "SensorPlacementView"),
-                GallerySource(path: "EversenseKit/EversenseKitUI/Views/Settings/PlacementGuideView.swift", symbol: "PlacementGuideView"),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift",
+                    symbol: "G7ApplyStepsView"
+                ),
+                GallerySource(
+                    path: "AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift",
+                    symbol: "SensorPlacementView"
+                ),
+                GallerySource(
+                    path: "EversenseKit/EversenseKitUI/Views/Settings/PlacementGuideView.swift",
+                    symbol: "PlacementGuideView"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -212,7 +232,10 @@ enum GalleryRegistry {
             portCost: "free - a tinted rounded box, a Label and footnote text only",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift", symbol: "CalloutKind"),
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift", symbol: "G7ApplyStepCard"),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift",
+                    symbol: "G7ApplyStepCard"
+                )
             ],
             loopKitSymbols: []
         ),
@@ -225,17 +248,26 @@ enum GalleryRegistry {
             kitSpecific: "Thresholds such as G7's 40 mg/dL, the advice copy, and the glucose unit formatting stay local.",
             portCost: "medium - needs a glucose formatting protocol to shed DisplayGlucosePreference",
             sources: [
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift", symbol: "G7CalibrationFlowView"),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift",
+                    symbol: "G7CalibrationFlowView"
+                ),
                 GallerySource(path: "AccuChekKit/AccuChekUI/Views/Settings/CalibrationView.swift", symbol: "CalibrationView"),
-                GallerySource(path: "LibreTransmitter/LibreTransmitterUI/Views/Settings/CalibrationEditView.swift", symbol: "CalibrationEditView"),
-                GallerySource(path: "Trio/Sources/Modules/Calibrations/View/CalibrationsRootView.swift", symbol: "CalibrationsRootView"),
+                GallerySource(
+                    path: "LibreTransmitter/LibreTransmitterUI/Views/Settings/CalibrationEditView.swift",
+                    symbol: "CalibrationEditView"
+                ),
+                GallerySource(
+                    path: "Trio/Sources/Modules/Calibrations/View/CalibrationsRootView.swift",
+                    symbol: "CalibrationsRootView"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "DisplayGlucosePreference", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "DisplayGlucosePreference", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -247,14 +279,23 @@ enum GalleryRegistry {
             kitSpecific: "Which actions exist, their icons, and the warning colour per state stay local.",
             portCost: "low - GuidanceColors and insulinTintColor become tokens",
             sources: [
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "pumpManagementActionCard"),
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift", symbol: "OmniSettingsView"),
-                GallerySource(path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift", symbol: "MedtrumKitSettings"),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "pumpManagementActionCard"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "OmniSettingsView"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "MedtrumKitSettings"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -267,14 +308,20 @@ enum GalleryRegistry {
             portCost: "low - CheckmarkListItem is the one real LoopKitUI dependency",
             sources: [
                 GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift", symbol: "PodTypeChooser"),
-                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiTelemetryTierRow.swift", symbol: "SyaiTelemetryTierRow"),
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsPumpSpeed.swift", symbol: "CheckmarkListItem"),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiTelemetryTierRow.swift",
+                    symbol: "SyaiTelemetryTierRow"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsPumpSpeed.swift",
+                    symbol: "CheckmarkListItem"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "CheckmarkListItem", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -286,9 +333,18 @@ enum GalleryRegistry {
             kitSpecific: "The allowed rate and duration ladders (Dana 0 to 200 in steps of 10), the enact closure, and the error copy stay local.",
             portCost: "medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models",
             sources: [
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift", symbol: "ManualTempBasalEntryView"),
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift", symbol: "ManualTempBasalEntryView"),
-                GallerySource(path: "MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift", symbol: "ManualTempBasalView"),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift",
+                    symbol: "ManualTempBasalEntryView"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift",
+                    symbol: "ManualTempBasalEntryView"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift",
+                    symbol: "ManualTempBasalView"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
@@ -296,7 +352,7 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "PumpManagerError", module: "LoopKit"),
                 GalleryLoopKitSymbol(name: "QuantityFormatter", module: "LoopKit"),
-                GalleryLoopKitSymbol(name: "LoopQuantity", module: "LoopKit"),
+                GalleryLoopKitSymbol(name: "LoopQuantity", module: "LoopKit")
             ]
         ),
         GalleryCandidate(
@@ -308,15 +364,24 @@ enum GalleryRegistry {
             kitSpecific: "The supported list per pump and the default stay local.",
             portCost: "medium - InsulinType is a LoopKit model; port it or take an id plus display pair",
             sources: [
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift", symbol: "InsulinTypeConfirmation"),
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/InsulinTypeConfirmation.swift", symbol: "InsulinTypeConfirmation"),
-                GallerySource(path: "MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift", symbol: "InsulinTypeConfirmation"),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift",
+                    symbol: "InsulinTypeConfirmation"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Onboarding/InsulinTypeConfirmation.swift",
+                    symbol: "InsulinTypeConfirmation"
+                ),
+                GallerySource(
+                    path: "MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift",
+                    symbol: "InsulinTypeConfirmation"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "InsulinType", module: "LoopKit"),
                 GalleryLoopKitSymbol(name: "InsulinTypeChooser", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -328,12 +393,15 @@ enum GalleryRegistry {
             kitSpecific: "Art (the Omnipod UIKit gauge versus the Dana SwiftUI capsule) and the low-reservoir thresholds stay local.",
             portCost: "free - only the LocalizedString helper; the gauge itself is art",
             sources: [
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift", symbol: "OmniReservoirView"),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift",
+                    symbol: "OmniReservoirView"
+                ),
                 GallerySource(path: "DanaKit/DanaKitUI/Views/ReservoirView.swift", symbol: "ReservoirView"),
-                GallerySource(path: "DanaKit/DanaKitUI/Views/DanaKitReservoirView.swift", symbol: "DanaKitReservoirView"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/DanaKitReservoirView.swift", symbol: "DanaKitReservoirView")
             ],
             loopKitSymbols: [
-                GalleryLoopKitSymbol(name: "LocalizedString", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "LocalizedString", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -345,13 +413,22 @@ enum GalleryRegistry {
             kitSpecific: "Hero art, copy, and the scheduled-reminder card Omnipod shows stay local.",
             portCost: "low - appName plus the action button style",
             sources: [
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift", symbol: "SetupCompleteView"),
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitSetupCompleteView.swift", symbol: "DanaKitSetupCompleteView"),
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift", symbol: "G7PairingSuccessView"),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift",
+                    symbol: "SetupCompleteView"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitSetupCompleteView.swift",
+                    symbol: "DanaKitSetupCompleteView"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift",
+                    symbol: "G7PairingSuccessView"
+                )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
-                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(
@@ -363,12 +440,15 @@ enum GalleryRegistry {
             kitSpecific: "Corner radius and insets differ (16pt Syai, 8pt and inset 16 Omnipod); those become tokens, not behaviour.",
             portCost: "free - plain SwiftUI shapes",
             sources: [
-                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/RoundedCard.swift", symbol: "RoundedCard"),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/RoundedCard.swift",
+                    symbol: "RoundedCard"
+                ),
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift", symbol: "cardBackground"),
-                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "RoundedRectangle"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "RoundedRectangle")
             ],
             loopKitSymbols: []
-        ),
+        )
     ]
 
     static func candidate(_ id: String) -> GalleryCandidate? {
