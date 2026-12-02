@@ -1,0 +1,390 @@
+//
+//  GalleryRegistry.swift
+//  TrioTests/UIGallery
+//
+//  Phase 1 UI inventory: the 16 approved candidates, as data.
+//
+//  This file is the single source of truth for the inventory and for the
+//  generated gallery index. `tools/port_manifest.py` parses it, scans the
+//  cited sources, and writes the port manifest into INVENTORY.md; run
+//  `python3 TrioTests/UIGallery/tools/port_manifest.py --check` to verify it
+//  has not drifted.
+//
+//  Keep every literal on one line and do not use double quotes inside a
+//  value: the scanner reads these fields with a line-oriented parser.
+//
+//  Tier A renders the kit's own view (internal but constructible, reached
+//  with @testable import). Tier B is a specimen wrapper in the test target
+//  that recomposes a private helper or a method inside a larger screen with
+//  fixed data. A wrong-looking render is therefore a wrapper problem, not a
+//  verdict on the component.
+//
+
+import Foundation
+
+enum GalleryTier: String, CaseIterable {
+    case a = "A"
+    case b = "B"
+
+    var meaning: String {
+        switch self {
+        case .a:
+            return "renders the kit's own view"
+        case .b:
+            return "a wrapper that recomposes a private helper"
+        }
+    }
+}
+
+/// One LoopKit/LoopKitUI symbol a candidate leans on, and the module that
+/// owns it. This is the porting surface: every row is something the future
+/// kit has to replace or vendor with attribution.
+struct GalleryLoopKitSymbol: Hashable {
+    let name: String
+    /// LoopKit or LoopKitUI.
+    let module: String
+}
+
+/// A cited source file, plus the symbol in it this candidate is anchored to.
+struct GallerySource: Hashable {
+    /// Repo-relative path, as scanned by tools/port_manifest.py.
+    let path: String
+    let symbol: String
+}
+
+struct GalleryCandidate: Identifiable {
+    let id: String
+    let title: String
+    let tier: GalleryTier
+    /// One sentence: what it is and where the duplication is.
+    let whatItIs: String
+    /// The genericized form, as a signature sketch.
+    let apiSketch: String
+    /// What stays kit-specific after genericizing.
+    let kitSpecific: String
+    /// Rough cost of shedding the LoopKit symbols below.
+    let portCost: String
+    let sources: [GallerySource]
+    let loopKitSymbols: [GalleryLoopKitSymbol]
+}
+
+enum GalleryRegistry {
+
+    /// The 16 approved candidates, in the order the plan lists them.
+    static let candidates: [GalleryCandidate] = [
+        GalleryCandidate(
+            id: "lifecycle-bar",
+            title: "Lifecycle bar",
+            tier: .a,
+            whatItIs: "The 8pt capsule session countdown, written three times: G7LifecycleBar, LibreLoopLifecycleBar, and the Syai sensorLifecycleRow (a 28pt number plus a 4x-scaled ProgressView).",
+            apiSketch: "DeviceLifecycleBar(progress:remaining:state:caption:)",
+            kitSpecific: "Colour thresholds, the warmup/expired copy, the 28pt number treatment, and the bar geometry stay with the kit or become tokens.",
+            portCost: "free - Color, Capsule and ProgressView only",
+            sources: [
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/G7LifecycleBar.swift", symbol: "G7LifecycleBar"),
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift", symbol: "sensorLifecycleRow"),
+                GallerySource(path: "LibreLoop/LibreLoopUI/Views/LibreLoopLifecycleBar.swift", symbol: "LibreLoopLifecycleBar"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "status-row",
+            title: "Status row (icon, bold title, message)",
+            tier: .b,
+            whatItIs: "Icon + heavy title + secondary message, the shape every kit repeats: Syai sensorStatusRow, AccuChek SensorStatusDisplay usage, Medtrum status rows, G7 sensorSection.",
+            apiSketch: "DeviceStatusRow(severity:iconName:title:message:)",
+            kitSpecific: "The severity vocabulary and the copy per kit stay local; only the three-part layout is shared.",
+            portCost: "low - own SeverityColors replaces GuidanceColors",
+            sources: [
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift", symbol: "sensorStatusRow"),
+                GallerySource(path: "SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift", symbol: "SyaiSensorStatusDisplay"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "status-display",
+            title: "Status display model (severity to icon, colour, title, message)",
+            tier: .a,
+            whatItIs: "Two hand-rolled enums with the same nine-ish states: SyaiSensorStatusDisplay and the AccuChek SensorStatusDisplay, rendered as one icon/title/message grid across every case.",
+            apiSketch: "DeviceStatusDisplay(severity:iconName:title:message:) with a CaseIterable case list",
+            kitSpecific: "The case list, the copy, and per-kit affordances such as AccuChek's calibrationDue flag stay local.",
+            portCost: "low - the only LoopKitUI dependency is GuidanceColors",
+            sources: [
+                GallerySource(path: "SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift", symbol: "SyaiSensorStatusDisplay"),
+                GallerySource(path: "AccuChekKit/AccuChekUI/Models/SensorStatusDisplay.swift", symbol: "SensorStatusDisplay"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "error-summary",
+            title: "Error summary (icon, bold description, footnote recovery)",
+            tier: .a,
+            whatItIs: "Omnipod DesignElements ErrorView in normal and critical, the only reusable error summary in the tree; Dana and Medtrum inline the same triangle plus text.",
+            apiSketch: "DeviceErrorSummary(description:recovery:criticality:)",
+            kitSpecific: "The copy, and whether a given error is critical or normal, stays with the kit.",
+            portCost: "low - GuidanceColors for the icon colour",
+            sources: [
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift", symbol: "ErrorView"),
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsertCannulaView.swift", symbol: "ErrorView"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitRefillReservoirCannula.swift", symbol: "DanaKitRefillReservoirCannula"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "GuidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "account-login",
+            title: "Account login",
+            tier: .b,
+            whatItIs: "Card background, icon field rows, keychain toggle, error banner and bottom action button: SyaiLoginView and G7ShareSignInView are two independent takes on the same screen.",
+            apiSketch: "DeviceLoginView(credentialFields:keepLoggedIn:errorBanner:primaryAction:)",
+            kitSpecific: "Server list, keychain policy copy, and whether sign-in can be skipped stay local.",
+            portCost: "low - own button style and spinner",
+            sources: [
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift", symbol: "SyaiLoginView"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift", symbol: "G7ShareSignInView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "dismissAction", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "scanner",
+            title: "Scanner and pairing list",
+            tier: .b,
+            whatItIs: "Six radar/list pairing screens with no shared row or empty state: DanaKitScanView, G7PairingView, AccuChek ScanView, EversenseScanView, SyaiApplicatorScannerView.",
+            apiSketch: "DeviceScanList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)",
+            kitSpecific: "Empty-state copy, radar versus list presentation, and Syai's VisionKit applicator scanner stay local.",
+            portCost: "low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner",
+            sources: [
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift", symbol: "DanaKitScanView"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
+                GallerySource(path: "AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift", symbol: "ScanView"),
+                GallerySource(path: "EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift", symbol: "EversenseScanView"),
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift", symbol: "SyaiApplicatorScannerView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "isPresented", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "dismissAction", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "guide-carousel",
+            title: "Guided step carousel",
+            tier: .b,
+            whatItIs: "Page dots, back/next/done, illustration slot and step counter, reimplemented five times: SyaiSensorPlacementView, G7ApplyStepsView with G7StepFigure, AccuChek SensorPlacementView, Eversense PlacementGuideView, Dana explanation views.",
+            apiSketch: "DeviceStepCarousel(steps:step:onBack:onNext:onDone:illustration:)",
+            kitSpecific: "Step content, art and the per-kit illustration slot stay local; only the paging chrome and the nav buttons are shared.",
+            portCost: "low - own primary button replaces ActionButtonStyle",
+            sources: [
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift", symbol: "stepCard"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift", symbol: "G7ApplyStepsView"),
+                GallerySource(path: "AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift", symbol: "SensorPlacementView"),
+                GallerySource(path: "EversenseKit/EversenseKitUI/Views/Settings/PlacementGuideView.swift", symbol: "PlacementGuideView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "callout",
+            title: "Callout (note and caution)",
+            tier: .b,
+            whatItIs: "A tinted rounded box with an icon and a bulleted body: Syai CalloutKind (note/caution) in the placement steps, plus the note rows in the G7 apply steps.",
+            apiSketch: "DeviceCallout(kind:title:) { bullets }",
+            kitSpecific: "Colours (accent for note, orange for caution), icons and the copy stay with the kit or become tokens.",
+            portCost: "free - a tinted rounded box, a Label and footnote text only",
+            sources: [
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift", symbol: "CalloutKind"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift", symbol: "G7ApplyStepCard"),
+            ],
+            loopKitSymbols: []
+        ),
+        GalleryCandidate(
+            id: "calibration-flow",
+            title: "Calibration flow (advice, entry, large-difference warning)",
+            tier: .b,
+            whatItIs: "The advice page and the plus or minus 40 mg/dL warning are G7-only ideas every CGM needs: G7CalibrationFlowView, AccuChek CalibrationView, LibreTransmitter CalibrationEditView, Trio CalibrationsRootView.",
+            apiSketch: "DeviceCalibrationFlow(advice:entry:largeDifferenceThreshold:formatGlucose:onSend:)",
+            kitSpecific: "Thresholds such as G7's 40 mg/dL, the advice copy, and the glucose unit formatting stay local.",
+            portCost: "medium - needs a glucose formatting protocol to shed DisplayGlucosePreference",
+            sources: [
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift", symbol: "G7CalibrationFlowView"),
+                GallerySource(path: "AccuChekKit/AccuChekUI/Views/Settings/CalibrationView.swift", symbol: "CalibrationView"),
+                GallerySource(path: "LibreTransmitter/LibreTransmitterUI/Views/Settings/CalibrationEditView.swift", symbol: "CalibrationEditView"),
+                GallerySource(path: "Trio/Sources/Modules/Calibrations/View/CalibrationsRootView.swift", symbol: "CalibrationsRootView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "DisplayGlucosePreference", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "action-cards",
+            title: "Action card grid",
+            tier: .b,
+            whatItIs: "Two-column icon + title buttons with disabled and warning states: Dana pumpManagementActionCard (stop temp basal, suspend), Medtrum and Omnipod settings.",
+            apiSketch: "DeviceActionCard(title:systemImage:iconColor:isDisabled:isWorking:action:)",
+            kitSpecific: "Which actions exist, their icons, and the warning colour per state stay local.",
+            portCost: "low - GuidanceColors and insulinTintColor become tokens",
+            sources: [
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "pumpManagementActionCard"),
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift", symbol: "OmniSettingsView"),
+                GallerySource(path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift", symbol: "MedtrumKitSettings"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "choice-list",
+            title: "Choice list (radio row with subtitle, badge, disabled)",
+            tier: .a,
+            whatItIs: "The same radio control implemented three times: Omnipod PodTypeChooser and PodTypeSelection, Syai SyaiTelemetryTierRow (the only one with a Recommended badge), Dana pump-speed selection.",
+            apiSketch: "DeviceChoiceList(options:selection:badge:isDisabled:)",
+            kitSpecific: "Option titles and descriptions, and whether a Recommended badge exists, stay local.",
+            portCost: "low - CheckmarkListItem is the one real LoopKitUI dependency",
+            sources: [
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift", symbol: "PodTypeChooser"),
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiTelemetryTierRow.swift", symbol: "SyaiTelemetryTierRow"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsPumpSpeed.swift", symbol: "CheckmarkListItem"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "CheckmarkListItem", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "temp-basal",
+            title: "Manual temp basal entry",
+            tier: .a,
+            whatItIs: "Three files, one form: Dana ManualTempBasalEntryView, Omnipod ManualTempBasalEntryView, Medtrum ManualTempBasalView.",
+            apiSketch: "DeviceTempBasalEntry(rate:durations:currentBasal:formatRate:formatDuration:onEnact:)",
+            kitSpecific: "The allowed rate and duration ladders (Dana 0 to 200 in steps of 10), the enact closure, and the error copy stay local.",
+            portCost: "medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models",
+            sources: [
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift", symbol: "ManualTempBasalEntryView"),
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift", symbol: "ManualTempBasalEntryView"),
+                GallerySource(path: "MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift", symbol: "ManualTempBasalView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "PumpManagerError", module: "LoopKit"),
+                GalleryLoopKitSymbol(name: "QuantityFormatter", module: "LoopKit"),
+                GalleryLoopKitSymbol(name: "LoopQuantity", module: "LoopKit"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "insulin-type",
+            title: "Insulin type confirmation",
+            tier: .a,
+            whatItIs: "Three copies of the same screen: Omnipod, Dana and Minimed InsulinTypeConfirmation.",
+            apiSketch: "DeviceInsulinTypeConfirmation(initial:supported:onConfirm:)",
+            kitSpecific: "The supported list per pump and the default stay local.",
+            portCost: "medium - InsulinType is a LoopKit model; port it or take an id plus display pair",
+            sources: [
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift", symbol: "InsulinTypeConfirmation"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/InsulinTypeConfirmation.swift", symbol: "InsulinTypeConfirmation"),
+                GallerySource(path: "MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift", symbol: "InsulinTypeConfirmation"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "InsulinType", module: "LoopKit"),
+                GalleryLoopKitSymbol(name: "InsulinTypeChooser", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insetGroupedListStyle", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "reservoir",
+            title: "Reservoir gauge",
+            tier: .a,
+            whatItIs: "The same fill/progress idea with different art: Omnipod OmniReservoirView (UIKit gauge), Dana ReservoirView and DanaKitReservoirView.",
+            apiSketch: "DeviceReservoirGauge(level:maximum:unit:lowThreshold:)",
+            kitSpecific: "Art (the Omnipod UIKit gauge versus the Dana SwiftUI capsule) and the low-reservoir thresholds stay local.",
+            portCost: "free - only the LocalizedString helper; the gauge itself is art",
+            sources: [
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift", symbol: "OmniReservoirView"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/ReservoirView.swift", symbol: "ReservoirView"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/DanaKitReservoirView.swift", symbol: "DanaKitReservoirView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "LocalizedString", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "setup-complete",
+            title: "Setup complete",
+            tier: .a,
+            whatItIs: "Hero image, title, body and a primary button: DanaKitSetupCompleteView, Omnipod SetupCompleteView, G7PairingSuccessView.",
+            apiSketch: "DeviceSetupComplete(hero:title:body:footerCard:primaryTitle:onFinish:)",
+            kitSpecific: "Hero art, copy, and the scheduled-reminder card Omnipod shows stay local.",
+            portCost: "low - appName plus the action button style",
+            sources: [
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift", symbol: "SetupCompleteView"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitSetupCompleteView.swift", symbol: "DanaKitSetupCompleteView"),
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift", symbol: "G7PairingSuccessView"),
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI"),
+            ]
+        ),
+        GalleryCandidate(
+            id: "card",
+            title: "Card container",
+            tier: .a,
+            whatItIs: "Three definitions of a 16pt rounded grouped card: Omnipod RoundedCard, the Syai private cardBackground modifier, and inline card backgrounds in Dana settings.",
+            apiSketch: "DeviceCard(title:footer:content:) and a deviceCardBackground() modifier",
+            kitSpecific: "Corner radius and insets differ (16pt Syai, 8pt and inset 16 Omnipod); those become tokens, not behaviour.",
+            portCost: "free - plain SwiftUI shapes",
+            sources: [
+                GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/RoundedCard.swift", symbol: "RoundedCard"),
+                GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift", symbol: "cardBackground"),
+                GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "RoundedRectangle"),
+            ],
+            loopKitSymbols: []
+        ),
+    ]
+
+    static func candidate(_ id: String) -> GalleryCandidate? {
+        candidates.first { $0.id == id }
+    }
+
+    /// Every cited path, deduplicated and in registry order.
+    static var citedPaths: [String] {
+        var seen = Set<String>()
+        var paths: [String] = []
+        for candidate in candidates {
+            for source in candidate.sources where !seen.contains(source.path) {
+                seen.insert(source.path)
+                paths.append(source.path)
+            }
+        }
+        return paths
+    }
+}
