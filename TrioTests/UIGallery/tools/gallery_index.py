@@ -5,8 +5,10 @@ The registry (`GalleryRegistry.swift`) is the single source of truth for the
 candidates; the snapshots are `<candidate-id>.<light|dark>.png` next to this
 page. This script renders one section per candidate - id, tier, sources, what it
 is, the API sketch, what stays kit-specific, the port-manifest rows with
-file:line evidence, the light and dark PNG side by side, and an empty verdict
-cell - plus a summary table at the top.
+file:line evidence, the light and dark PNG side by side, and the recorded
+verdict - plus a summary table at the top. The verdicts are read through
+`tools/verdicts.py`, so the page, the inventory and the Phase 2 component list
+cannot disagree.
 
     python3 TrioTests/UIGallery/tools/gallery_index.py           # write
     python3 TrioTests/UIGallery/tools/gallery_index.py --print   # stdout
@@ -38,6 +40,7 @@ from port_manifest import (  # noqa: E402
     manifest_rows,
     parse_registry,
 )
+from verdicts import VerdictError, expanded_names, validate  # noqa: E402
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_INDEX = Path("TrioTests/UIGallery/index.html")
@@ -75,13 +78,46 @@ ul.sources { margin: 4px 0 0; padding-left: 18px; }
 ul.sources li { margin: 2px 0; }
 .verdict { margin-top: 20px; padding: 14px; border-radius: 10px;
            border: 1px dashed color-mix(in srgb, CanvasText 30%, transparent); }
-.verdict .cell { min-height: 44px; margin-top: 8px; }
-.verdict .options { font-size: 12px; color: GrayText; }
+.verdict-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+               font-weight: 600; background: color-mix(in srgb, CanvasText 12%, transparent); }
+.verdict-adopt { background: color-mix(in srgb, #2f9e5f 26%, transparent); }
+.verdict-adopt-changes { background: color-mix(in srgb, #c08a1e 26%, transparent); }
+.verdict-keep-local { background: color-mix(in srgb, #7a7a7a 26%, transparent); }
+.verdict-merge, .verdict-split { background: color-mix(in srgb, #3b7dd8 26%, transparent); }
+.verdict-drop { background: color-mix(in srgb, #c0453f 26%, transparent); }
+.muted { color: GrayText; }
 """
+
+# A verdict is a review outcome, so each gets its own tag colour.
+VERDICT_CLASS = {
+    "adopt": "adopt",
+    "adopt-with-changes": "adopt-changes",
+    "keep-local": "keep-local",
+    "merge": "merge",
+    "split": "split",
+    "drop": "drop",
+}
 
 
 def esc(value: str) -> str:
     return html.escape(value, quote=True)
+
+
+def verdict_tag(verdict: str) -> str:
+    css = VERDICT_CLASS.get(verdict, "unknown")
+    return f'<span class="verdict-tag verdict-{css}">{esc(verdict)}</span>'
+
+
+def component_label(candidate: dict) -> str:
+    """The component(s) Phase 2 builds from a candidate; a drop builds none."""
+    names = expanded_names(candidate)
+    if not names:
+        return '<span class="muted">no component</span>'
+    return ", ".join(f"<code>{esc(name)}</code>" for name in names)
+
+
+def or_muted(value: str, placeholder: str) -> str:
+    return esc(value) if value else f'<span class="muted">{placeholder}</span>'
 
 
 def render(candidates: list[dict], root: Path) -> str:
@@ -101,8 +137,9 @@ def render(candidates: list[dict], root: Path) -> str:
         f"{len(candidates)} candidates from the CGM and pump kits, rendered light and dark by "
         "<code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from "
         "<code>GalleryRegistry.swift</code>; do not edit by hand. "
-        "Mark each candidate <code>adopt</code>, <code>adopt-with-changes</code>, "
-        "<code>keep-local</code> or <code>drop</code> in its verdict cell."
+        "Each candidate carries the human's recorded verdict and the component "
+        "Phase 2 builds from it; the same verdicts generate the contract in "
+        "<code>INVENTORY.md</code>."
         "</p>"
     )
 
@@ -124,8 +161,8 @@ def render(candidates: list[dict], root: Path) -> str:
             f"<td>{len(candidate['sources'])}</td>"
             f"<td>{symbols}</td>"
             f"<td>{esc(candidate['port_cost'])}</td>"
-            '<td data-diffing="verdict-summary-'
-            f'{esc(candidate["id"])}"></td>'
+            f'<td data-diffing="verdict-summary-{esc(candidate["id"])}">'
+            f"{component_label(candidate)}<br>{verdict_tag(candidate['verdict'])}</td>"
             "</tr>"
         )
     out.append("</tbody>")
@@ -199,9 +236,14 @@ def render(candidates: list[dict], root: Path) -> str:
         out.append(f'<div class="verdict" data-diffing="verdict-{esc(cid)}">')
         out.append("<h3>Verdict</h3>")
         out.append(
-            '<p class="options">adopt | adopt-with-changes | keep-local | drop</p>'
+            f'<p>{verdict_tag(candidate["verdict"])} {component_label(candidate)}</p>'
         )
-        out.append('<div class="cell"></div>')
+        out.append("<dl>")
+        out.append("<dt>Variant</dt>")
+        out.append(f"<dd>{or_muted(candidate['variant'], 'no single kit won')}</dd>")
+        out.append("<dt>Review note</dt>")
+        out.append(f"<dd>{or_muted(candidate['verdict_note'], 'no note')}</dd>")
+        out.append("</dl>")
         out.append("</div>")
         out.append("</section>")
 
@@ -244,18 +286,23 @@ def main(argv: list[str]) -> int:
 
     try:
         candidates = parse_registry(registry_path)
+        # The page shows the review record, so refuse to render a partial one.
+        validate(candidates)
         page = render(candidates, root)
         if args.print_only:
             sys.stdout.write(page)
             return 0
         if args.check:
             check(candidates, page, index_path, root)
-            print(f"ok: {len(candidates)} candidate sections, snapshots present, no external URLs")
+            print(
+                f"ok: {len(candidates)} candidate sections with verdicts, "
+                "snapshots present, no external URLs"
+            )
             return 0
         index_path.write_text(page, encoding="utf-8")
         print(f"wrote {index_path.relative_to(root)} ({len(candidates)} candidates)")
         return 0
-    except ManifestError as error:
+    except (ManifestError, VerdictError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 

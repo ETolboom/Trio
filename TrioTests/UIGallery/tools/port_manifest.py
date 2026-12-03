@@ -86,6 +86,7 @@ def _field(block: str, name: str) -> str:
 
 
 def parse_registry(path: Path) -> list[dict]:
+    """Every candidate as a dict, including its review verdict fields."""
     # Comments are stripped first: doc comments mention GalleryCandidate(...)
     # and must not be mistaken for entries.
     text = strip_comments(path.read_text(encoding="utf-8"))
@@ -107,6 +108,13 @@ def parse_registry(path: Path) -> list[dict]:
                 "api_sketch": _field(block, "apiSketch"),
                 "kit_specific": _field(block, "kitSpecific"),
                 "port_cost": _field(block, "portCost"),
+                # Review fields: parsed here so tools/verdicts.py reads the
+                # registry exactly once, and so a candidate without a verdict
+                # fails both --check modes.
+                "verdict": _field(block, "verdict"),
+                "proposed_name": _field(block, "proposedName"),
+                "verdict_note": _field(block, "verdictNote"),
+                "variant": _field(block, "variant"),
                 "sources": [
                     {"path": p, "symbol": s} for p, s in SOURCE_RE.findall(block)
                 ],

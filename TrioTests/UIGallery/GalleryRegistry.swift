@@ -42,6 +42,17 @@ struct GalleryCandidate: Identifiable {
     let kitSpecific: String
     /// Rough cost of shedding the LoopKit symbols below.
     let portCost: String
+    /// The human's review verdict: adopt, adopt-with-changes, keep-local,
+    /// merge, split or drop. tools/verdicts.py rejects anything else.
+    let verdict: String
+    /// The component Phase 2 builds. For a merge, the component it collapses
+    /// into; for a split, the expanded names separated by a plus sign; empty
+    /// for a drop.
+    let proposedName: String
+    /// The human's review note, verbatim. Empty when the review gave none.
+    let verdictNote: String
+    /// The kit whose implementation won, when a specific one did.
+    let variant: String
     let sources: [GallerySource]
     let loopKitSymbols: [GalleryLoopKitSymbol]
 }
@@ -60,6 +71,12 @@ struct GalleryCandidate: Identifiable {
 /// field labels. The scanner's patterns tolerate the formatter wrapping calls
 /// across lines.
 ///
+/// The four verdict fields are the review record: `tools/verdicts.py` reads
+/// them, asserts every candidate has one, and derives the Phase 2 component
+/// list from them. An id is a review key and its snapshots are the evidence
+/// for the verdict, so changing a verdict never renames an id and never
+/// re-records a snapshot.
+///
 /// Tier A renders the kit's own view (internal but constructible, reached with
 /// `@testable import`). Tier B is a specimen wrapper in the test target that
 /// recomposes a private helper or a method inside a larger screen with fixed
@@ -76,6 +93,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceLifecycleBar(progress:remaining:state:caption:)",
             kitSpecific: "Colour thresholds, the warmup/expired copy, the 28pt number treatment, and the bar geometry stay with the kit or become tokens.",
             portCost: "free - Color, Capsule and ProgressView only",
+            verdict: "adopt",
+            proposedName: "DeviceLifecycle",
+            verdictNote: "",
+            variant: "Syai sensorLifecycleRow",
             sources: [
                 GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/G7LifecycleBar.swift", symbol: "G7LifecycleBar"),
                 GallerySource(
@@ -96,6 +117,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceStatusRow(severity:iconName:title:message:)",
             kitSpecific: "The severity vocabulary and the copy per kit stay local; only the three-part layout is shared.",
             portCost: "low - own SeverityColors replaces GuidanceColors",
+            verdict: "merge",
+            proposedName: "DeviceStatus",
+            verdictNote: "merge into status-display",
+            variant: "",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift", symbol: "sensorStatusRow"),
                 GallerySource(path: "SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift", symbol: "SyaiSensorStatusDisplay"),
@@ -114,6 +139,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceStatusDisplay(severity:iconName:title:message:) with a CaseIterable case list",
             kitSpecific: "The case list, the copy, and per-kit affordances such as AccuChek's calibrationDue flag stay local.",
             portCost: "low - the only LoopKitUI dependency is GuidanceColors",
+            verdict: "adopt",
+            proposedName: "DeviceStatus",
+            verdictNote: "the model plus the row; vital and generic for every sensor",
+            variant: "",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift", symbol: "SyaiSensorStatusDisplay"),
                 GallerySource(path: "AccuChekKit/AccuChekUI/Models/SensorStatusDisplay.swift", symbol: "SensorStatusDisplay")
@@ -130,6 +159,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceErrorSummary(description:recovery:criticality:)",
             kitSpecific: "The copy, and whether a given error is critical or normal, stays with the kit.",
             portCost: "low - GuidanceColors for the icon colour",
+            verdict: "adopt",
+            proposedName: "ErrorSummary",
+            verdictNote: "",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift",
@@ -154,6 +187,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceLoginView(credentialFields:keepLoggedIn:errorBanner:primaryAction:)",
             kitSpecific: "Server list, keychain policy copy, and whether sign-in can be skipped stay local.",
             portCost: "low - own button style and spinner",
+            verdict: "adopt-with-changes",
+            proposedName: "AccountLogin",
+            verdictNote: "email and password fields left-aligned not centred",
+            variant: "",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift", symbol: "SyaiLoginView"),
                 GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift", symbol: "G7ShareSignInView")
@@ -174,6 +211,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceScanList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)",
             kitSpecific: "Empty-state copy, radar versus list presentation, and Syai's VisionKit applicator scanner stay local.",
             portCost: "low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner",
+            verdict: "split",
+            proposedName: "DeviceDiscoveryList + DevicePairingConnect",
+            verdictNote: "the first is a user choice among locally found devices, the second scans and connects to whatever accepts the code",
+            variant: "",
             sources: [
                 GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift", symbol: "DanaKitScanView"),
                 GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
@@ -201,6 +242,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceStepCarousel(steps:step:onBack:onNext:onDone:illustration:)",
             kitSpecific: "Step content, art and the per-kit illustration slot stay local; only the paging chrome and the nav buttons are shared.",
             portCost: "low - own primary button replaces ActionButtonStyle",
+            verdict: "adopt",
+            proposedName: "GuideCarousel",
+            verdictNote: "",
+            variant: "SyaiKit",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift", symbol: "stepCard"),
                 GallerySource(
@@ -230,6 +275,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceCallout(kind:title:) { bullets }",
             kitSpecific: "Colours (accent for note, orange for caution), icons and the copy stay with the kit or become tokens.",
             portCost: "free - a tinted rounded box, a Label and footnote text only",
+            verdict: "adopt",
+            proposedName: "Callout",
+            verdictNote: "",
+            variant: "",
             sources: [
                 GallerySource(path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift", symbol: "CalloutKind"),
                 GallerySource(
@@ -247,6 +296,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceCalibrationFlow(advice:entry:largeDifferenceThreshold:formatGlucose:onSend:)",
             kitSpecific: "Thresholds such as G7's 40 mg/dL, the advice copy, and the glucose unit formatting stay local.",
             portCost: "medium - needs a glucose formatting protocol to shed DisplayGlucosePreference",
+            verdict: "adopt",
+            proposedName: "CalibrationFlow",
+            verdictNote: "",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift",
@@ -278,6 +331,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceActionCard(title:systemImage:iconColor:isDisabled:isWorking:action:)",
             kitSpecific: "Which actions exist, their icons, and the warning colour per state stay local.",
             portCost: "low - GuidanceColors and insulinTintColor become tokens",
+            verdict: "adopt-with-changes",
+            proposedName: "ActionCards",
+            verdictNote: "the pump management card only, and it must also show the temp-basal-stopped state where Set manual temp basal is enabled",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
@@ -306,6 +363,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceChoiceList(options:selection:badge:isDisabled:)",
             kitSpecific: "Option titles and descriptions, and whether a Recommended badge exists, stay local.",
             portCost: "low - CheckmarkListItem is the one real LoopKitUI dependency",
+            verdict: "adopt-with-changes",
+            proposedName: "ChoiceList",
+            verdictNote: "Omnipod PodTypeChooser layout with the indicator on the right to match the insulin type chooser, plus Syai's Recommended badge",
+            variant: "",
             sources: [
                 GallerySource(path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift", symbol: "PodTypeChooser"),
                 GallerySource(
@@ -332,6 +393,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceTempBasalEntry(rate:durations:currentBasal:formatRate:formatDuration:onEnact:)",
             kitSpecific: "The allowed rate and duration ladders (Dana 0 to 200 in steps of 10), the enact closure, and the error copy stay local.",
             portCost: "medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models",
+            verdict: "adopt",
+            proposedName: "TempBasalEntry",
+            verdictNote: "",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift",
@@ -363,6 +428,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceInsulinTypeConfirmation(initial:supported:onConfirm:)",
             kitSpecific: "The supported list per pump and the default stay local.",
             portCost: "medium - InsulinType is a LoopKit model; port it or take an id plus display pair",
+            verdict: "adopt",
+            proposedName: "InsulinTypeConfirmation",
+            verdictNote: "",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift",
@@ -392,6 +461,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceReservoirGauge(level:maximum:unit:lowThreshold:)",
             kitSpecific: "Art (the Omnipod UIKit gauge versus the Dana SwiftUI capsule) and the low-reservoir thresholds stay local.",
             portCost: "free - only the LocalizedString helper; the gauge itself is art",
+            verdict: "adopt-with-changes",
+            proposedName: "ReservoirGauge",
+            verdictNote: "a generic capsule, not the pod icon, because only Omnipod has that art",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift",
@@ -412,6 +485,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceSetupComplete(hero:title:body:footerCard:primaryTitle:onFinish:)",
             kitSpecific: "Hero art, copy, and the scheduled-reminder card Omnipod shows stay local.",
             portCost: "low - appName plus the action button style",
+            verdict: "adopt",
+            proposedName: "SetupComplete",
+            verdictNote: "",
+            variant: "G7SensorKit",
             sources: [
                 GallerySource(
                     path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift",
@@ -439,6 +516,10 @@ enum GalleryRegistry {
             apiSketch: "DeviceCard(title:footer:content:) and a deviceCardBackground() modifier",
             kitSpecific: "Corner radius and insets differ (16pt Syai, 8pt and inset 16 Omnipod); those become tokens, not behaviour.",
             portCost: "free - plain SwiftUI shapes",
+            verdict: "drop",
+            proposedName: "",
+            verdictNote: "a section with three rows, not its own component",
+            variant: "",
             sources: [
                 GallerySource(
                     path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/RoundedCard.swift",
