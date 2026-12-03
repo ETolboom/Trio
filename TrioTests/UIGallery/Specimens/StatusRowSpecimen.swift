@@ -47,8 +47,11 @@ private struct SyaiStatusRow: View {
             Image(systemName: status.iconName)
                 .foregroundStyle(status.iconColor(guidanceColors))
             VStack(alignment: .leading, spacing: 2) {
-                status.title.fontWeight(.heavy).foregroundStyle(.primary)
-                status.message.foregroundStyle(.secondary)
+                // `SyaiSensorStatusDisplay.title`/`.message` are `String` since
+                // the kit adopted TesseraUI's `DeviceStatusSection`, which
+                // carries plain strings; the rows render them as they always did.
+                Text(status.title).fontWeight(.heavy).foregroundStyle(.primary)
+                Text(status.message).foregroundStyle(.secondary)
             }
         }
     }

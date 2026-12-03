@@ -114,7 +114,7 @@ Cited sources:
 
 | Symbol | Module | Evidence | Hits |
 |---|---|---|---|
-| `guidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:83`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:88`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:96` | 3 |
+| `guidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:120`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:125`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:152` | 3 |
 
 ### status-row - Status row (icon, bold title, message) (Tier B)
 
@@ -134,8 +134,8 @@ Cited sources:
 
 | Symbol | Module | Evidence | Hits |
 |---|---|---|---|
-| `guidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:83`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:88`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:96` | 3 |
-| `GuidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift:53` | 1 |
+| `guidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:120`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:125`, `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:152` | 3 |
+| `GuidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift:54` | 1 |
 
 ### status-display - Status display model (severity to icon, colour, title, message) (Tier A)
 
@@ -154,7 +154,7 @@ Cited sources:
 
 | Symbol | Module | Evidence | Hits |
 |---|---|---|---|
-| `GuidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift:53` | 1 |
+| `GuidanceColors` | LoopKitUI | `SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift:54` | 1 |
 
 ### error-summary - Error summary (icon, bold description, footnote recovery) (Tier A)
 
@@ -466,6 +466,33 @@ Cited sources:
 Coverage: 17 candidates, 42 cited source paths (all present), 44 LoopKit/LoopKitUI symbol rows.
 
 <!-- END PORT MANIFEST -->
+
+## After the adoption
+
+SyaiKit adopted TesseraUI's `DeviceStatusSection` (submodule branch
+`feat/tessera-ui`, gitlink `54bc954`), so the Syai specimens below render the
+**post-adoption** kit: `composite-device-status-section` renders the composite
+itself with Syai's data, artwork, lifecycle view and notice copy, and
+`status-row` / `status-display` render `SyaiSensorStatusDisplay`, whose `title`
+and `message` are now `String` (the composite carries strings) instead of `Text`.
+
+Only one reference moved, `composite-device-status-section.{light,dark}.png`,
+and it moved for the adoption's own reasons: the composite's palette has three
+roles where Syai had four (the `ok` check is the palette's primary colour, not
+green), its status title uses `.headline`, its end action is a filled
+destructive button instead of a centred red row, and its notice row uses the
+composite's subheadline/footnote styling. The two status-row references did not
+move: the strings and rows are unchanged, only their Swift type is.
+
+The **pre-adoption renders are recoverable** from the
+`ui-composite-verdicts/integration` commit (`9318ff2e8`):
+
+```
+git show 9318ff2e8:TrioTests/UIGallery/__Snapshots__/composite-device-status-section.light.png > before.png
+git show 9318ff2e8:TrioTests/UIGallery/Specimens/SensorStatusSectionSpecimen.swift
+```
+
+so the before and the after of every Syai specimen are both in history.
 
 ## Composite candidates
 
