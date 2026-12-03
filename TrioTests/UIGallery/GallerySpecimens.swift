@@ -84,6 +84,12 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "composite-medtrum-manage-section", tier: .b) {
             MedtrumPumpManageSpecimen()
+        },
+        GallerySpecimen(id: "composite-onboarding-welcome", tier: .a) {
+            OnboardingWelcomeSpecimen()
+        },
+        GallerySpecimen(id: "composite-placement-guide", tier: .a) {
+            PlacementGuideSpecimen()
         }
     ]
 }

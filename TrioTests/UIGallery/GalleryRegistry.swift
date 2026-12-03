@@ -706,6 +706,80 @@ enum GalleryRegistry {
             ],
             kind: "composite",
             area: "manage"
+        ),
+        GalleryCandidate(
+            id: "composite-onboarding-welcome",
+            title: "Onboarding welcome (hero, explanation, guide affordance, continue)",
+            tier: .a,
+            whatItIs: "The first screen of device setup: a device hero image, a title and explanation, an optional notice, the way into the placement guide and a primary continue. Syai and AccuChek stack a list section and two buttons, G7 leads with a primary pair action and a secondary vendor-app block, LibreLoop is an apply entry with a help button and a next action.",
+            apiSketch: "OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default",
+            kitSpecific: "The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.",
+            portCost: "low - the pieces are buttons and text; the kit keeps the copy and the artwork",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai SyaiOnboardingView",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiOnboardingView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "AccuChekKit/AccuChekUI/Views/Onboarding/OnboardingView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "LibreLoop/LibreLoopUI/Views/LibreLoopApplySensorView.swift",
+                    symbol: "body"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "onboarding"
+        ),
+        GalleryCandidate(
+            id: "composite-placement-guide",
+            title: "Placement and apply guide (figure, step card, note, pager)",
+            tier: .a,
+            whatItIs: "The illustrated placement and apply guide: per page a step figure, a section label, a title, a body and an optional note, wrapped in page dots and a done or next affordance. G7 and LibreLoop page with a TabView, Syai pages with custom dots and back/next, AccuChek puts the same cards in one scrolling list.",
+            apiSketch: "DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -> Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default",
+            kitSpecific: "Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.",
+            portCost: "low - own primary button replaces ActionButtonStyle; the step data stays with the kit",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "G7 G7ApplyStepCard",
+            sources: [
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift",
+                    symbol: "G7ApplyStepCard"
+                ),
+                GallerySource(
+                    path: "LibreLoop/LibreLoopUI/Views/LibreLoopApplyHelpPagerView.swift",
+                    symbol: "HelpStepCard"
+                ),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift",
+                    symbol: "stepCard"
+                ),
+                GallerySource(
+                    path: "AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift",
+                    symbol: "SensorPlacementView"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "onboarding"
         )
     ]
 

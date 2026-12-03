@@ -49,7 +49,7 @@ ul.sources li { margin: 2px 0; }
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">21 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
+<p class="lede">23 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -75,6 +75,8 @@ ul.sources li { margin: 2px 0; }
 <tr><td>19</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td><code>guidanceColors</code>, <code>insulinTintColor</code>, <code>ActivityIndicator</code></td><td>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol</td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 <tr><td>20</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td><code>guidanceColors</code>, <code>ActivityIndicator</code></td><td>medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol</td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 <tr><td>21</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td><code>guidanceColors</code>, <code>insulinTintColor</code></td><td>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>22</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>appName</code></td><td>low - the pieces are buttons and text; the kit keeps the copy and the artwork</td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>23</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>appName</code></td><td>low - own primary button replaces ActionButtonStyle; the step data stays with the kit</td><td data-diffing="verdict-summary-composite-placement-guide"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 </tbody>
 </table>
 <section class="candidate" id="c-lifecycle-bar" data-diffing="lifecycle-bar">
@@ -937,6 +939,90 @@ ul.sources li { margin: 2px 0; }
 <dl>
 <dt>Variant</dt>
 <dd>MedtrumKit</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-onboarding-welcome" data-diffing="composite-onboarding-welcome">
+<h2><code>composite-onboarding-welcome</code> - Onboarding welcome (hero, explanation, guide affordance, continue) <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 4</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiOnboardingView.swift</code> (body)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Onboarding/OnboardingView.swift</code> (body)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift</code> (body)</li>
+<li><code>LibreLoop/LibreLoopUI/Views/LibreLoopApplySensorView.swift</code> (body)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-onboarding-welcome.light.png" alt="composite-onboarding-welcome in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-onboarding-welcome.dark.png" alt="composite-onboarding-welcome in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The first screen of device setup: a device hero image, a title and explanation, an optional notice, the way into the placement guide and a primary continue. Syai and AccuChek stack a list section and two buttons, G7 leads with a primary pair action and a secondary vendor-app block, LibreLoop is an apply entry with a help button and a next action.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.</dd>
+<dt>Port cost</dt>
+<dd>low - the pieces are buttons and text; the kit keeps the copy and the artwork</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiOnboardingView.swift:46</code>, <code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiOnboardingView.swift:51</code>, <code>AccuChekKit/AccuChekUI/Views/Onboarding/OnboardingView.swift:38</code></td><td>3</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift:20</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift:36</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift:55</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-onboarding-welcome">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai SyaiOnboardingView</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-placement-guide" data-diffing="composite-placement-guide">
+<h2><code>composite-placement-guide</code> - Placement and apply guide (figure, step card, note, pager) <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 4</p>
+<ul class="sources">
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift</code> (G7ApplyStepCard)</li>
+<li><code>LibreLoop/LibreLoopUI/Views/LibreLoopApplyHelpPagerView.swift</code> (HelpStepCard)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift</code> (stepCard)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift</code> (SensorPlacementView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-placement-guide.light.png" alt="composite-placement-guide in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-placement-guide.dark.png" alt="composite-placement-guide in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The illustrated placement and apply guide: per page a step figure, a section label, a title, a body and an optional note, wrapped in page dots and a done or next affordance. G7 and LibreLoop page with a TabView, Syai pages with custom dots and back/next, AccuChek puts the same cards in one scrolling list.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -&gt; Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.</dd>
+<dt>Port cost</dt>
+<dd>low - own primary button replaces ActionButtonStyle; the step data stays with the kit</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift:173</code>, <code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift:182</code>, <code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift:187</code></td><td>3</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift:129</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift:153</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-placement-guide">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>G7 G7ApplyStepCard</dd>
 <dt>Review note</dt>
 <dd><span class="muted">no note</span></dd>
 </dl>
