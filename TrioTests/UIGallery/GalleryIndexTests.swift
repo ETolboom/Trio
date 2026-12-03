@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Renders every registered specimen, light and dark.
@@ -51,5 +52,49 @@ import XCTest
                 )
             }
         }
+    }
+
+    /// The pixel tolerance is not a rubber stamp. Paint a 20x20 block into a
+    /// copy of a reference, keep the copy in the temp directory (never in the
+    /// repo), and assert the comparison reports a failure with a pixel count
+    /// and a maximum channel delta.
+    func testToleranceIsNotARubberStamp() throws {
+        let referenceURL = URL(fileURLWithPath: "\(#filePath)")
+            .deletingLastPathComponent()
+            .appendingPathComponent("__Snapshots__/composite-placement-guide.light.png")
+        let reference = try Data(contentsOf: referenceURL)
+        let image = try XCTUnwrap(UIImage(data: reference), "reference is not a PNG")
+
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        format.opaque = true
+        let painted = UIGraphicsImageRenderer(size: image.size, format: format).image { context in
+            image.draw(at: .zero)
+            UIColor.magenta.setFill()
+            context.fill(CGRect(x: 20, y: 20, width: 20, height: 20))
+        }
+        let mutated = try XCTUnwrap(painted.pngData(), "painted copy is not a PNG")
+
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("mutated-\(UUID().uuidString).png")
+        try mutated.write(to: tempURL)
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        let comparison = try GallerySnapshot.compare(reference, mutated)
+        XCTAssertGreaterThan(comparison.differingPixels, 0)
+        XCTAssertGreaterThan(
+            comparison.maxChannelDelta,
+            GallerySnapshot.toleranceMaxChannelDelta,
+            "a 20x20 painted block must exceed the channel tolerance"
+        )
+        XCTAssertFalse(comparison.isWithinTolerance, "a 20x20 painted block passed the tolerance")
+
+        let message = try XCTUnwrap(
+            GallerySnapshot.failureMessage(reference: reference, new: mutated),
+            "the tolerance accepted a 20x20 painted block"
+        )
+        print("tolerance proof:", message)
+        XCTAssertTrue(message.contains("\(comparison.differingPixels) of"), message)
+        XCTAssertTrue(message.contains("maximum channel delta \(comparison.maxChannelDelta)"), message)
     }
 }
