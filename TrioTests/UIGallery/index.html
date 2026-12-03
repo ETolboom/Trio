@@ -43,12 +43,20 @@ ul.sources li { margin: 2px 0; }
 .verdict-keep-local { background: color-mix(in srgb, #7a7a7a 26%, transparent); }
 .verdict-merge, .verdict-split { background: color-mix(in srgb, #3b7dd8 26%, transparent); }
 .verdict-drop { background: color-mix(in srgb, #c0453f 26%, transparent); }
+.verdict-pending { background: color-mix(in srgb, #8a6fd8 26%, transparent); }
 .muted { color: GrayText; }
+.area { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px;
+        background: color-mix(in srgb, #3b7dd8 18%, transparent); }
+ol.pieces { margin: 4px 0 0; padding-left: 22px; }
+ol.pieces li { margin: 2px 0; }
+p.required { margin: 8px 0 4px; padding: 8px 10px; border-radius: 8px;
+             border: 1px dashed color-mix(in srgb, CanvasText 30%, transparent); font-size: 13px; }
+section.composite { border-top-style: dashed; }
 </style>
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">17 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>.</p>
+<p class="lede">17 reviewed candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. A second batch, the Phase 2a composites (8), follows after the reviewed candidates; they stay <code>pending</code> until the review records a verdict for them and are outside the 15-component contract.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -767,6 +775,328 @@ ul.sources li { margin: 2px 0; }
 <dt>Review note</dt>
 <dd>a section with three rows, not its own component</dd>
 </dl>
+</div>
+</section>
+<h2 id="composites">Composite candidates</h2>
+<p class="lede">8 Phase 2a compositions, registered beside the reviewed components and outside the 15-component contract. The survey record is <code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its pieces in order, its source evidence, the API sketch with a required device image and a required fallback image, and its light and dark render.</p>
+<table>
+<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th><th>sources</th><th>verdict</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="#c-composite-device-status-section"><code>composite-device-status-section</code></a></td><td><span class="area">status</span></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td data-diffing="verdict-summary-composite-device-status-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>2</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>3</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>4</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>5</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>6</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td data-diffing="verdict-summary-composite-placement-guide"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>7</td><td><a href="#c-composite-login"><code>composite-login</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-b">B</span></td><td>Login screen (form, account options, error region, submit)</td><td>2</td><td data-diffing="verdict-summary-composite-login"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>8</td><td><a href="#c-composite-account-section"><code>composite-account-section</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-a">A</span></td><td>Account section (identity, session, lockout, sharing, sign out)</td><td>3</td><td data-diffing="verdict-summary-composite-account-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+</tbody>
+</table>
+<section class="candidate composite" id="c-composite-device-status-section" data-diffing="composite-device-status-section">
+<h2><code>composite-device-status-section</code> - Sensor status section (hero, lifecycle, status, notices, end action) <span class="tier tier-b">Tier B</span> <span class="area">status</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>device hero image</li>
+<li>lifecycle line</li>
+<li>status row</li>
+<li>notice rows</li>
+<li>destructive end action</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift</code> (statusSection)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift</code> (sensorCard)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift</code> (sensorSection)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (reservoirStatus)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (patchLifecycle)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-device-status-section.light.png" alt="composite-device-status-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-device-status-section.dark.png" alt="composite-device-status-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>One settings section that places a device hero image, the lifecycle countdown, the status row, conditional notices and a destructive end action; Syai statusSection is the shape, with G7 sensorCard plus sensorSection, Omnipod pod status with reservoir and Medtrum patchLifecycle as the equivalents.</dd>
+<dt>Stays kit-specific</dt>
+<dd>Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol</dd>
+<dt>Variant</dt>
+<dd>Syai statusSection</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-device-status-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-pump-manage-section" data-diffing="composite-pump-manage-section">
+<h2><code>composite-pump-manage-section</code> - Pump management section (DanaKit: summary, card grid, sync, configuration) <span class="tier tier-b">Tier B</span> <span class="area">manage</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>pump image and delivery/reservoir summary</li>
+<li>action card grid with the temp basal affordance</li>
+<li>sync rows</li>
+<li>configuration rows</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (body)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (pumpManagementActionCard)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (reservoirStatus)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (deliveryStatus)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-pump-manage-section.light.png" alt="composite-pump-manage-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-pump-manage-section.dark.png" alt="composite-pump-manage-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The pump settings screen&#x27;s manage composition in DanaKit&#x27;s shape: the pump image and delivery/reservoir summary, the two-column action card grid with the temp basal affordance, the sync row and the configuration rows, in that order.</dd>
+<dt>Stays kit-specific</dt>
+<dd>The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol</dd>
+<dt>Variant</dt>
+<dd>DanaKit</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-pump-manage-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-omnipod-manage-section" data-diffing="composite-omnipod-manage-section">
+<h2><code>composite-omnipod-manage-section</code> - Pump management section (OmnipodKit: summary, action rows, configuration) <span class="tier tier-b">Tier B</span> <span class="area">manage</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>Pod image and delivery/reservoir summary</li>
+<li>action rows with the temp basal affordance</li>
+<li>configuration rows</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (body)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (reservoir)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (suspendResumeRow)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (manualTempBasalRow)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-omnipod-manage-section.light.png" alt="composite-omnipod-manage-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-omnipod-manage-section.dark.png" alt="composite-omnipod-manage-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The same manage composition as composite-pump-manage-section, in OmnipodKit&#x27;s shape: the Pod image with the delivery and reservoir summary, then an Actions section of plain rows, then Configuration rows. No card grid.</dd>
+<dt>Stays kit-specific</dt>
+<dd>The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol</dd>
+<dt>Variant</dt>
+<dd>OmnipodKit</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-omnipod-manage-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-medtrum-manage-section" data-diffing="composite-medtrum-manage-section">
+<h2><code>composite-medtrum-manage-section</code> - Pump management section (MedtrumKit: patch lifecycle, action rows, configuration) <span class="tier tier-b">Tier B</span> <span class="area">manage</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>pump image and patch lifecycle</li>
+<li>delivery/reservoir summary</li>
+<li>action, sync and status rows</li>
+<li>configuration rows</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (body)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (patchLifecycle)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (reservoirStatus)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-medtrum-manage-section.light.png" alt="composite-medtrum-manage-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-medtrum-manage-section.dark.png" alt="composite-medtrum-manage-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The same manage composition as composite-pump-manage-section, in MedtrumKit&#x27;s shape: the pump image with the patch lifecycle, the delivery and reservoir pair, then the actions and the sync and status rows in one section, then Configuration.</dd>
+<dt>Stays kit-specific</dt>
+<dd>The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</dd>
+<dt>Variant</dt>
+<dd>MedtrumKit</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-medtrum-manage-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-onboarding-welcome" data-diffing="composite-onboarding-welcome">
+<h2><code>composite-onboarding-welcome</code> - Onboarding welcome (hero, explanation, guide affordance, continue) <span class="tier tier-a">Tier A</span> <span class="area">onboarding</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>device hero image</li>
+<li>title and explanation</li>
+<li>notice</li>
+<li>placement-guide affordance</li>
+<li>primary continue</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiOnboardingView.swift</code> (body)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Onboarding/OnboardingView.swift</code> (body)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift</code> (body)</li>
+<li><code>LibreLoop/LibreLoopUI/Views/LibreLoopApplySensorView.swift</code> (body)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-onboarding-welcome.light.png" alt="composite-onboarding-welcome in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-onboarding-welcome.dark.png" alt="composite-onboarding-welcome in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The first screen of device setup: a device hero image, a title and explanation, an optional notice, the way into the placement guide and a primary continue. Syai and AccuChek stack a list section and two buttons, G7 leads with a primary pair action and a secondary vendor-app block, LibreLoop is an apply entry with a help button and a next action.</dd>
+<dt>Stays kit-specific</dt>
+<dd>The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.</dd>
+<dt>Port cost</dt>
+<dd>low - the pieces are buttons and text; the kit keeps the copy and the artwork</dd>
+<dt>Variant</dt>
+<dd>Syai SyaiOnboardingView</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-onboarding-welcome">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-placement-guide" data-diffing="composite-placement-guide">
+<h2><code>composite-placement-guide</code> - Placement and apply guide (figure, step card, note, pager) <span class="tier tier-a">Tier A</span> <span class="area">onboarding</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>step figure</li>
+<li>section label</li>
+<li>step title</li>
+<li>body</li>
+<li>note callout</li>
+<li>page indicator and done</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift</code> (G7ApplyStepCard)</li>
+<li><code>LibreLoop/LibreLoopUI/Views/LibreLoopApplyHelpPagerView.swift</code> (HelpStepCard)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift</code> (stepCard)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift</code> (SensorPlacementView)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -&gt; Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-placement-guide.light.png" alt="composite-placement-guide in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-placement-guide.dark.png" alt="composite-placement-guide in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The illustrated placement and apply guide: per page a step figure, a section label, a title, a body and an optional note, wrapped in page dots and a done or next affordance. G7 and LibreLoop page with a TabView, Syai pages with custom dots and back/next, AccuChek puts the same cards in one scrolling list.</dd>
+<dt>Stays kit-specific</dt>
+<dd>Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.</dd>
+<dt>Port cost</dt>
+<dd>low - own primary button replaces ActionButtonStyle; the step data stays with the kit</dd>
+<dt>Variant</dt>
+<dd>G7 G7ApplyStepCard</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-placement-guide">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-login" data-diffing="composite-login">
+<h2><code>composite-login</code> - Login screen (form, account options, error region, submit) <span class="tier tier-b">Tier B</span> <span class="area">account</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>header mark</li>
+<li>credential form</li>
+<li>account options</li>
+<li>inline error region</li>
+<li>submit with spinner</li>
+<li>skip or cancel</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift</code> (body)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift</code> (body)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-login.light.png" alt="composite-login in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-login.dark.png" alt="composite-login in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The login screen around the reviewed account-login form: a header mark, the credential fields, the account options and their consequence, the inline failure region, the submit with a busy spinner and the skip or cancel. Syai scrolls cards above a pinned button; G7 uses a grouped list with a region picker and puts the error in the form section&#x27;s footer.</dd>
+<dt>Stays kit-specific</dt>
+<dd>The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.</dd>
+<dt>Port cost</dt>
+<dd>low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator</dd>
+<dt>Variant</dt>
+<dd>Syai SyaiLoginView</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-login">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+</div>
+</section>
+<section class="candidate composite" id="c-composite-account-section" data-diffing="composite-account-section">
+<h2><code>composite-account-section</code> - Account section (identity, session, lockout, sharing, sign out) <span class="tier tier-a">Tier A</span> <span class="area">account</span></h2>
+<h3>Pieces, in order</h3>
+<ol class="pieces">
+<li>identity rows</li>
+<li>session state</li>
+<li>lockout notice</li>
+<li>sharing rows</li>
+<li>sign out</li>
+</ol>
+<h3>Source evidence</h3>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift</code> (body)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift</code> (shareSection)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView.swift</code> (accountSection)</li>
+</ul>
+<h3>API sketch</h3>
+<p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
+<p><code>DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default</code></p>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-account-section.light.png" alt="composite-account-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-account-section.dark.png" alt="composite-account-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The post-login account surface: identity and session rows, a lockout notice with its re-auth action, the data-sharing or upload rows and their footer, and a destructive sign out. Syai renders it as a whole screen, G7 as one section of its settings list, and Syai also as a collapsed entry row.</dd>
+<dt>Stays kit-specific</dt>
+<dd>The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.</dd>
+<dt>Port cost</dt>
+<dd>low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol</dd>
+<dt>Variant</dt>
+<dd>Syai SyaiAccountView</dd>
+</dl>
+<div class="verdict" data-diffing="verdict-composite-account-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
 </div>
 </section>
 </body>

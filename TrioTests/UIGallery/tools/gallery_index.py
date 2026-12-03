@@ -85,7 +85,15 @@ ul.sources li { margin: 2px 0; }
 .verdict-keep-local { background: color-mix(in srgb, #7a7a7a 26%, transparent); }
 .verdict-merge, .verdict-split { background: color-mix(in srgb, #3b7dd8 26%, transparent); }
 .verdict-drop { background: color-mix(in srgb, #c0453f 26%, transparent); }
+.verdict-pending { background: color-mix(in srgb, #8a6fd8 26%, transparent); }
 .muted { color: GrayText; }
+.area { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px;
+        background: color-mix(in srgb, #3b7dd8 18%, transparent); }
+ol.pieces { margin: 4px 0 0; padding-left: 22px; }
+ol.pieces li { margin: 2px 0; }
+p.required { margin: 8px 0 4px; padding: 8px 10px; border-radius: 8px;
+             border: 1px dashed color-mix(in srgb, CanvasText 30%, transparent); font-size: 13px; }
+section.composite { border-top-style: dashed; }
 """
 
 # A verdict is a review outcome, so each gets its own tag colour.
@@ -96,6 +104,7 @@ VERDICT_CLASS = {
     "merge": "merge",
     "split": "split",
     "drop": "drop",
+    "pending": "pending",
 }
 
 
@@ -110,6 +119,8 @@ def verdict_tag(verdict: str) -> str:
 
 def component_label(candidate: dict) -> str:
     """The component(s) Phase 2 builds from a candidate; a drop builds none."""
+    if candidate["kind"] == "composite":
+        return '<span class="muted">composite - outside the 15-component contract</span>'
     names = expanded_names(candidate)
     if not names:
         return '<span class="muted">no component</span>'
@@ -121,6 +132,11 @@ def or_muted(value: str, placeholder: str) -> str:
 
 
 def render(candidates: list[dict], root: Path) -> str:
+    # Two review batches: the 17 Phase 1 components (the reviewed contract) and
+    # the Phase 2a composites (pending, outside the 15).
+    components = [c for c in candidates if c["kind"] == "component"]
+    composites = [c for c in candidates if c["kind"] == "composite"]
+
     out: list[str] = []
     out.append("<!DOCTYPE html>")
     out.append('<html lang="en">')
@@ -134,12 +150,15 @@ def render(candidates: list[dict], root: Path) -> str:
     out.append("<h1>Phase 1 UI gallery</h1>")
     out.append(
         '<p class="lede">'
-        f"{len(candidates)} candidates from the CGM and pump kits, rendered light and dark by "
-        "<code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from "
+        f"{len(components)} reviewed candidates from the CGM and pump kits, rendered light "
+        "and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from "
         "<code>GalleryRegistry.swift</code>; do not edit by hand. "
         "Each candidate carries the human's recorded verdict and the component "
         "Phase 2 builds from it; the same verdicts generate the contract in "
-        "<code>INVENTORY.md</code>."
+        "<code>INVENTORY.md</code>. A second batch, the Phase 2a composites "
+        f"({len(composites)}), follows after the reviewed candidates; they stay "
+        "<code>pending</code> until the review records a verdict for them and are "
+        "outside the 15-component contract."
         "</p>"
     )
 
@@ -150,7 +169,7 @@ def render(candidates: list[dict], root: Path) -> str:
         "<th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>"
     )
     out.append("<tbody>")
-    for index, candidate in enumerate(candidates, start=1):
+    for index, candidate in enumerate(components, start=1):
         symbols = ", ".join(f"<code>{esc(s['name'])}</code>" for s in candidate["symbols"]) or "none"
         out.append(
             "<tr>"
@@ -168,7 +187,7 @@ def render(candidates: list[dict], root: Path) -> str:
     out.append("</tbody>")
     out.append("</table>")
 
-    for candidate in candidates:
+    for candidate in components:
         cid = candidate["id"]
         out.append(f'<section class="candidate" id="c-{esc(cid)}" data-diffing="{esc(cid)}">')
         out.append(
@@ -247,6 +266,106 @@ def render(candidates: list[dict], root: Path) -> str:
         out.append("</div>")
         out.append("</section>")
 
+    out.append('<h2 id="composites">Composite candidates</h2>')
+    out.append(
+        '<p class="lede">'
+        f"{len(composites)} Phase 2a compositions, registered beside the reviewed components "
+        "and outside the 15-component contract. The survey record is "
+        '<code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its pieces '
+        "in order, its source evidence, the API sketch with a required device image and "
+        "a required fallback image, and its light and dark render."
+        "</p>"
+    )
+
+    out.append("<table>")
+    out.append(
+        "<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th>"
+        "<th>sources</th><th>verdict</th></tr></thead>"
+    )
+    out.append("<tbody>")
+    for index, candidate in enumerate(composites, start=1):
+        out.append(
+            "<tr>"
+            f"<td>{index}</td>"
+            f'<td><a href="#c-{esc(candidate["id"])}"><code>{esc(candidate["id"])}</code></a></td>'
+            f'<td><span class="area">{esc(candidate["area"])}</span></td>'
+            f'<td><span class="tier tier-{candidate["tier"].lower()}">{candidate["tier"]}</span></td>'
+            f"<td>{esc(candidate['title'])}</td>"
+            f"<td>{len(candidate['sources'])}</td>"
+            f'<td data-diffing="verdict-summary-{esc(candidate["id"])}">'
+            f"{verdict_tag(candidate['verdict'])}</td>"
+            "</tr>"
+        )
+    out.append("</tbody>")
+    out.append("</table>")
+
+    for candidate in composites:
+        cid = candidate["id"]
+        out.append(
+            f'<section class="candidate composite" id="c-{esc(cid)}" data-diffing="{esc(cid)}">'
+        )
+        out.append(
+            f'<h2><code>{esc(cid)}</code> - {esc(candidate["title"])} '
+            f'<span class="tier tier-{candidate["tier"].lower()}">Tier {candidate["tier"]}</span> '
+            f'<span class="area">{esc(candidate["area"])}</span></h2>'
+        )
+
+        out.append("<h3>Pieces, in order</h3>")
+        pieces = [piece.strip() for piece in candidate["pieces"].split("|") if piece.strip()]
+        if pieces:
+            out.append('<ol class="pieces">')
+            for piece in pieces:
+                out.append(f"<li>{esc(piece)}</li>")
+            out.append("</ol>")
+        else:
+            out.append('<p class="muted">no pieces recorded</p>')
+
+        out.append("<h3>Source evidence</h3>")
+        out.append('<ul class="sources">')
+        for source in candidate["sources"]:
+            out.append(
+                f"<li><code>{esc(source['path'])}</code> ({esc(source['symbol'])})</li>"
+            )
+        out.append("</ul>")
+
+        out.append("<h3>API sketch</h3>")
+        out.append(
+            '<p class="required">Required: a device image and a fallback image, both '
+            "non-optional with no default argument. A kit that forgets either does not "
+            "compile.</p>"
+        )
+        out.append(f"<p><code>{esc(candidate['api_sketch'])}</code></p>")
+
+        out.append('<div class="shots">')
+        for style in ("light", "dark"):
+            out.append(
+                "<figure>"
+                f'<img src="{SNAPSHOTS}/{esc(cid)}.{style}.png" alt="{esc(cid)} in {style}">'
+                f"<figcaption>{style}</figcaption>"
+                "</figure>"
+            )
+        out.append("</div>")
+
+        out.append("<dl>")
+        out.append("<dt>What it is</dt>")
+        out.append(f"<dd>{esc(candidate['what_it_is'])}</dd>")
+        out.append("<dt>Stays kit-specific</dt>")
+        out.append(f"<dd>{esc(candidate['kit_specific'])}</dd>")
+        out.append("<dt>Port cost</dt>")
+        out.append(f"<dd>{esc(candidate['port_cost'])}</dd>")
+        out.append("<dt>Variant</dt>")
+        out.append(f"<dd>{or_muted(candidate['variant'], 'no single kit won')}</dd>")
+        out.append("</dl>")
+
+        out.append(f'<div class="verdict" data-diffing="verdict-{esc(cid)}">')
+        out.append("<h3>Verdict</h3>")
+        out.append(
+            f'<p>{verdict_tag(candidate["verdict"])} '
+            '<span class="muted">composite - outside the 15-component contract</span></p>'
+        )
+        out.append("</div>")
+        out.append("</section>")
+
     out.append("</body>")
     out.append("</html>")
     return "\n".join(out) + "\n"
@@ -294,8 +413,9 @@ def main(argv: list[str]) -> int:
             return 0
         if args.check:
             check(candidates, page, index_path, root)
+            pending = sum(1 for c in candidates if c["verdict"] == "pending")
             print(
-                f"ok: {len(candidates)} candidate sections with verdicts, "
+                f"ok: {len(candidates)} candidate sections ({pending} pending), "
                 "snapshots present, no external URLs"
             )
             return 0

@@ -55,6 +55,16 @@ struct GalleryCandidate: Identifiable {
     let variant: String
     let sources: [GallerySource]
     let loopKitSymbols: [GalleryLoopKitSymbol]
+    /// `component` for a Phase 1 entry, `composite` for a Phase 2a composition.
+    /// The 15-component contract is derived from components only, so a
+    /// composite can be `pending` without touching the reviewed list.
+    var kind: String = "component"
+    /// The Phase 2a area a composite belongs to: status, manage, onboarding or
+    /// account. Empty for a component.
+    var area: String = ""
+    /// The pieces a composite assembles, in order, separated by a pipe. Empty
+    /// for a component; the gallery index renders them as an ordered list.
+    var pieces: String = ""
 }
 
 /// The Phase 1 UI inventory: the 16 approved candidates, as data.
@@ -551,8 +561,312 @@ enum GalleryRegistry {
                 GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "RoundedRectangle")
             ],
             loopKitSymbols: []
+        ),
+        GalleryCandidate(
+            id: "composite-device-status-section",
+            title: "Sensor status section (hero, lifecycle, status, notices, end action)",
+            tier: .b,
+            whatItIs: "One settings section that places a device hero image, the lifecycle countdown, the status row, conditional notices and a destructive end action; Syai statusSection is the shape, with G7 sensorCard plus sensorSection, Omnipod pod status with reservoir and Medtrum patchLifecycle as the equivalents.",
+            apiSketch: "DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default",
+            kitSpecific: "Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai statusSection",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift",
+                    symbol: "statusSection"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift",
+                    symbol: "sensorCard"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift",
+                    symbol: "sensorSection"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "reservoirStatus"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "patchLifecycle"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "status",
+            pieces: "device hero image|lifecycle line|status row|notice rows|destructive end action",
+        ),
+        GalleryCandidate(
+            id: "composite-pump-manage-section",
+            title: "Pump management section (DanaKit: summary, card grid, sync, configuration)",
+            tier: .b,
+            whatItIs: "The pump settings screen's manage composition in DanaKit's shape: the pump image and delivery/reservoir summary, the two-column action card grid with the temp basal affordance, the sync row and the configuration rows, in that order.",
+            apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
+            kitSpecific: "The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "DanaKit",
+            sources: [
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "pumpManagementActionCard"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "reservoirStatus"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "deliveryStatus"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "manage",
+            pieces: "pump image and delivery/reservoir summary|action card grid with the temp basal affordance|sync rows|configuration rows",
+        ),
+        GalleryCandidate(
+            id: "composite-omnipod-manage-section",
+            title: "Pump management section (OmnipodKit: summary, action rows, configuration)",
+            tier: .b,
+            whatItIs: "The same manage composition as composite-pump-manage-section, in OmnipodKit's shape: the Pod image with the delivery and reservoir summary, then an Actions section of plain rows, then Configuration rows. No card grid.",
+            apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
+            kitSpecific: "The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "OmnipodKit",
+            sources: [
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "reservoir"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "suspendResumeRow"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "manualTempBasalRow"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "manage",
+            pieces: "Pod image and delivery/reservoir summary|action rows with the temp basal affordance|configuration rows",
+        ),
+        GalleryCandidate(
+            id: "composite-medtrum-manage-section",
+            title: "Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)",
+            tier: .b,
+            whatItIs: "The same manage composition as composite-pump-manage-section, in MedtrumKit's shape: the pump image with the patch lifecycle, the delivery and reservoir pair, then the actions and the sync and status rows in one section, then Configuration.",
+            apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
+            kitSpecific: "The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "MedtrumKit",
+            sources: [
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "patchLifecycle"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "reservoirStatus"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "manage",
+            pieces: "pump image and patch lifecycle|delivery/reservoir summary|action, sync and status rows|configuration rows",
+        ),
+        GalleryCandidate(
+            id: "composite-onboarding-welcome",
+            title: "Onboarding welcome (hero, explanation, guide affordance, continue)",
+            tier: .a,
+            whatItIs: "The first screen of device setup: a device hero image, a title and explanation, an optional notice, the way into the placement guide and a primary continue. Syai and AccuChek stack a list section and two buttons, G7 leads with a primary pair action and a secondary vendor-app block, LibreLoop is an apply entry with a help button and a next action.",
+            apiSketch: "OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default",
+            kitSpecific: "The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.",
+            portCost: "low - the pieces are buttons and text; the kit keeps the copy and the artwork",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai SyaiOnboardingView",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiOnboardingView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "AccuChekKit/AccuChekUI/Views/Onboarding/OnboardingView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7StartupView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "LibreLoop/LibreLoopUI/Views/LibreLoopApplySensorView.swift",
+                    symbol: "body"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "onboarding",
+            pieces: "device hero image|title and explanation|notice|placement-guide affordance|primary continue",
+        ),
+        GalleryCandidate(
+            id: "composite-placement-guide",
+            title: "Placement and apply guide (figure, step card, note, pager)",
+            tier: .a,
+            whatItIs: "The illustrated placement and apply guide: per page a step figure, a section label, a title, a body and an optional note, wrapped in page dots and a done or next affordance. G7 and LibreLoop page with a TabView, Syai pages with custom dots and back/next, AccuChek puts the same cards in one scrolling list.",
+            apiSketch: "DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -> Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default",
+            kitSpecific: "Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.",
+            portCost: "low - own primary button replaces ActionButtonStyle; the step data stays with the kit",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "G7 G7ApplyStepCard",
+            sources: [
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift",
+                    symbol: "G7ApplyStepCard"
+                ),
+                GallerySource(
+                    path: "LibreLoop/LibreLoopUI/Views/LibreLoopApplyHelpPagerView.swift",
+                    symbol: "HelpStepCard"
+                ),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift",
+                    symbol: "stepCard"
+                ),
+                GallerySource(
+                    path: "AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift",
+                    symbol: "SensorPlacementView"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "onboarding",
+            pieces: "step figure|section label|step title|body|note callout|page indicator and done",
+        ),
+        GalleryCandidate(
+            id: "composite-login",
+            title: "Login screen (form, account options, error region, submit)",
+            tier: .b,
+            whatItIs: "The login screen around the reviewed account-login form: a header mark, the credential fields, the account options and their consequence, the inline failure region, the submit with a busy spinner and the skip or cancel. Syai scrolls cards above a pinned button; G7 uses a grouped list with a region picker and puts the error in the form section's footer.",
+            apiSketch: "DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default",
+            kitSpecific: "The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.",
+            portCost: "low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai SyaiLoginView",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift",
+                    symbol: "body"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "account",
+            pieces: "header mark|credential form|account options|inline error region|submit with spinner|skip or cancel",
+        ),
+        GalleryCandidate(
+            id: "composite-account-section",
+            title: "Account section (identity, session, lockout, sharing, sign out)",
+            tier: .a,
+            whatItIs: "The post-login account surface: identity and session rows, a lockout notice with its re-auth action, the data-sharing or upload rows and their footer, and a destructive sign out. Syai renders it as a whole screen, G7 as one section of its settings list, and Syai also as a collapsed entry row.",
+            apiSketch: "DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default",
+            kitSpecific: "The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.",
+            portCost: "low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai SyaiAccountView",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift",
+                    symbol: "shareSection"
+                ),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView.swift",
+                    symbol: "accountSection"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "account",
+            pieces: "identity rows|session state|lockout notice|sharing rows|sign out",
         )
     ]
+
+    /// The Phase 1 entries: the only ones the 15-component contract derives
+    /// from. tools/verdicts.py applies the same filter to the registry text.
+    static var components: [GalleryCandidate] {
+        candidates.filter { $0.kind == "component" }
+    }
+
+    /// The Phase 2a composition candidates, registered beside the components
+    /// and reviewed as a separate batch.
+    static var composites: [GalleryCandidate] {
+        candidates.filter { $0.kind == "composite" }
+    }
 
     static func candidate(_ id: String) -> GalleryCandidate? {
         candidates.first { $0.id == id }

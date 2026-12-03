@@ -12,6 +12,12 @@ and derives the Phase 2 component list by
 
 It then writes the two tables into INVENTORY.md between the review markers.
 
+The registry also holds the Phase 2a composites (`kind: "composite"`). They are
+a separate review batch: each is either `pending` or carries a verdict from the
+same vocabulary, none of them is derived into the 15 components, and they never
+appear in the Phase 1 review block. A `--check` therefore passes while the
+composites are still unreviewed.
+
     python3 TrioTests/UIGallery/tools/verdicts.py           # write
     python3 TrioTests/UIGallery/tools/verdicts.py --print   # stdout
     python3 TrioTests/UIGallery/tools/verdicts.py --check   # verify
@@ -52,6 +58,14 @@ END = "<!-- END REVIEW VERDICTS -->"
 # `merge` and `split` are review outcomes, not component fates: they say where a
 # candidate's pixels go, and the derivation below turns them into components.
 VOCABULARY = ("adopt", "adopt-with-changes", "keep-local", "merge", "split", "drop")
+
+# A composite is a Phase 2a candidate and starts unreviewed; it may also carry a
+# normal verdict later, but it never joins the Phase 1 contract.
+PENDING = "pending"
+
+# The areas a composite can belong to. `other` exists so a real candidate that
+# fits none of the four is recorded honestly rather than forced.
+COMPOSITE_AREAS = ("status", "manage", "onboarding", "account", "other")
 
 # A split names its two components as "First + Second".
 SPLIT_SEPARATOR = " + "
@@ -138,7 +152,34 @@ def derive_components(candidates: list[dict]) -> list[dict]:
 
 def validate(candidates: list[dict]) -> list[dict]:
     """Assert the verdicts are complete, known and derivable. Returns components."""
-    for candidate in candidates:
+    components = [c for c in candidates if c["kind"] == "component"]
+    composites = [c for c in candidates if c["kind"] == "composite"]
+
+    for candidate in composites:
+        verdict = candidate["verdict"].strip()
+        if not verdict:
+            raise VerdictError(
+                f"{candidate['id']} has no verdict; record {PENDING} or one of {', '.join(VOCABULARY)}"
+            )
+        if verdict != PENDING and verdict not in VOCABULARY:
+            raise VerdictError(
+                f"composite {candidate['id']} has unknown verdict {verdict!r}; "
+                f"expected {PENDING} or one of {', '.join(VOCABULARY)}"
+            )
+        area = candidate["area"].strip()
+        if area not in COMPOSITE_AREAS:
+            raise VerdictError(
+                f"composite {candidate['id']} has area {area!r}; "
+                f"expected one of {', '.join(COMPOSITE_AREAS)}"
+            )
+        proposed = candidate["proposed_name"].strip()
+        if proposed in EXPECTED_COMPONENTS:
+            raise VerdictError(
+                f"composite {candidate['id']} proposes {proposed!r}, which is a Phase 1 "
+                "component; composites are outside the 15"
+            )
+
+    for candidate in components:
         cid = candidate["id"]
         verdict = candidate["verdict"].strip()
         if not verdict:
@@ -158,15 +199,15 @@ def validate(candidates: list[dict]) -> list[dict]:
         if verdict == "split" and len(names) < 2:
             raise VerdictError(f"{cid} is split but names {len(names)} component; name two")
 
-    components = derive_components(candidates)
-    for entry in components:
+    derived_components = derive_components(components)
+    for entry in derived_components:
         if entry["primary"] is None:
             raise VerdictError(
                 f"merge target {entry['name']} has no adopting candidate; "
                 f"{', '.join(entry['sources'])} only merge into it"
             )
 
-    derived = tuple(entry["name"] for entry in components)
+    derived = tuple(entry["name"] for entry in derived_components)
     if derived != EXPECTED_COMPONENTS:
         missing = [name for name in EXPECTED_COMPONENTS if name not in derived]
         extra = [name for name in derived if name not in EXPECTED_COMPONENTS]
@@ -181,7 +222,7 @@ def validate(candidates: list[dict]) -> list[dict]:
             f"derived list is not the {len(EXPECTED_COMPONENTS)} named components "
             f"({len(derived)} derived: {'; '.join(detail)})"
         )
-    return components
+    return derived_components
 
 
 # --------------------------------------------------------------------------
@@ -317,24 +358,31 @@ def main(argv: list[str]) -> int:
 
     try:
         candidates = parse_registry(registry_path)
-        components = validate(candidates)
-        block = build_block(candidates, components)
+        # The Phase 1 block is the component record; composites are a separate
+        # batch and stay out of it while they are pending.
+        components = [c for c in candidates if c["kind"] == "component"]
+        derived = validate(candidates)
+        block = build_block(components, derived)
         if args.print_only:
             sys.stdout.write(block)
             return 0
         if args.check:
-            check(candidates, block, inventory_path)
+            check(components, block, inventory_path)
             print(
-                "ok: {n} candidates all carry a verdict, {c} derived components, block current".format(
-                    n=len(candidates), c=len(components)
+                "ok: {n} components all carry a verdict, {m} composites ({p} pending), "
+                "{c} derived components, block current".format(
+                    n=len(components),
+                    m=len(candidates) - len(components),
+                    p=sum(1 for c in candidates if c["kind"] == "composite" and c["verdict"] == PENDING),
+                    c=len(derived),
                 )
             )
             return 0
         inventory = inventory_path.read_text(encoding="utf-8")
         inventory_path.write_text(render_inventory(inventory, block), encoding="utf-8")
         print(
-            f"wrote {inventory_path.relative_to(root)} ({len(candidates)} verdicts, "
-            f"{len(components)} components)"
+            f"wrote {inventory_path.relative_to(root)} ({len(components)} verdicts, "
+            f"{len(derived)} components)"
         )
         return 0
     except (VerdictError, ManifestError) as error:

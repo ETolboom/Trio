@@ -72,6 +72,30 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "calibration-flow", tier: .b) {
             CalibrationFlowSpecimen()
+        },
+        GallerySpecimen(id: "composite-device-status-section", tier: .b) {
+            SensorStatusSectionSpecimen()
+        },
+        GallerySpecimen(id: "composite-pump-manage-section", tier: .b) {
+            DanaPumpManageSpecimen()
+        },
+        GallerySpecimen(id: "composite-omnipod-manage-section", tier: .b) {
+            OmniPumpManageSpecimen()
+        },
+        GallerySpecimen(id: "composite-medtrum-manage-section", tier: .b) {
+            MedtrumPumpManageSpecimen()
+        },
+        GallerySpecimen(id: "composite-onboarding-welcome", tier: .a) {
+            OnboardingWelcomeSpecimen()
+        },
+        GallerySpecimen(id: "composite-placement-guide", tier: .a) {
+            PlacementGuideSpecimen()
+        },
+        GallerySpecimen(id: "composite-login", tier: .b) {
+            AccountLoginCompositeSpecimen()
+        },
+        GallerySpecimen(id: "composite-account-section", tier: .a) {
+            AccountSectionCompositeSpecimen()
         }
     ]
 }
