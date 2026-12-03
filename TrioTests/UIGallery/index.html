@@ -812,7 +812,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default</code></p>
+<p><code>DeviceStatusSection(status: DeviceStatus, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, notices: [DeviceNotice] = [], endAction: (() -&gt; Void)? = nil) // required: the status row + both images; slots: lifecycle line, notices, end action</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-device-status-section.light.png" alt="composite-device-status-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-device-status-section.dark.png" alt="composite-device-status-section in dark"><figcaption>dark</figcaption></figure>
@@ -854,7 +854,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<p><code>PumpManageSection(summary: PumpSummary, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, sync: (@ViewBuilder () -&gt; some View)? = nil, configuration: (@ViewBuilder () -&gt; some View)? = nil) // required: summary + both images; slots: lifecycle, actions (kit grid or rows), sync, configuration</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-pump-manage-section.light.png" alt="composite-pump-manage-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-pump-manage-section.dark.png" alt="composite-pump-manage-section in dark"><figcaption>dark</figcaption></figure>
@@ -895,7 +895,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<p><code>PumpManageSection(summary: PumpSummary, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, sync: (@ViewBuilder () -&gt; some View)? = nil, configuration: (@ViewBuilder () -&gt; some View)? = nil) // required: summary + both images; slots: lifecycle, actions (kit grid or rows), sync, configuration</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-omnipod-manage-section.light.png" alt="composite-omnipod-manage-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-omnipod-manage-section.dark.png" alt="composite-omnipod-manage-section in dark"><figcaption>dark</figcaption></figure>
@@ -936,7 +936,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<p><code>PumpManageSection(summary: PumpSummary, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, sync: (@ViewBuilder () -&gt; some View)? = nil, configuration: (@ViewBuilder () -&gt; some View)? = nil) // required: summary + both images; slots: lifecycle, actions (kit grid or rows), sync, configuration</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-medtrum-manage-section.light.png" alt="composite-medtrum-manage-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-medtrum-manage-section.dark.png" alt="composite-medtrum-manage-section in dark"><figcaption>dark</figcaption></figure>
@@ -979,7 +979,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default</code></p>
+<p><code>OnboardingWelcome(title: Text, deviceImage: Image, deviceFallback: Image, content: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil) // required: title + both images; slots: explanation, notice, vendor-app block, guide affordance, continue, cancel</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-onboarding-welcome.light.png" alt="composite-onboarding-welcome in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-onboarding-welcome.dark.png" alt="composite-onboarding-welcome in dark"><figcaption>dark</figcaption></figure>
@@ -1023,7 +1023,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -&gt; Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default</code></p>
+<p><code>DevicePlacementGuide(deviceImage: Image, deviceFallback: Image, pages: [DeviceGuidePage], footer: (@ViewBuilder () -&gt; some View)? = nil) with DeviceGuidePage(section:title:body:note:image:Image,fallback:Image) // required: the page list and both images; slots: page count and copy, each page note, footer (dots, back/next, done)</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-placement-guide.light.png" alt="composite-placement-guide in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-placement-guide.dark.png" alt="composite-placement-guide in dark"><figcaption>dark</figcaption></figure>
@@ -1065,7 +1065,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default</code></p>
+<p><code>DeviceLoginScreen(title: Text, providerImage: Image, providerFallback: Image, form: (@ViewBuilder () -&gt; some View)? = nil, error: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, footer: (@ViewBuilder () -&gt; some View)? = nil) // required: title + both images; slots: form fields, account options, error region, submit, skip/cancel, legal footnote</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-login.light.png" alt="composite-login in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-login.dark.png" alt="composite-login in dark"><figcaption>dark</figcaption></figure>
@@ -1107,7 +1107,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default</code></p>
+<p><code>DeviceAccountSection(account: DeviceAccount, providerImage: Image, providerFallback: Image, rows: (@ViewBuilder () -&gt; some View)? = nil, notice: (@ViewBuilder () -&gt; some View)? = nil, sharing: (@ViewBuilder () -&gt; some View)? = nil, signOut: (() -&gt; Void)? = nil, footnote: (@ViewBuilder () -&gt; some View)? = nil) // required: account + both images; slots: extra rows, lockout notice, sharing rows, sign out, footnote</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-account-section.light.png" alt="composite-account-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-account-section.dark.png" alt="composite-account-section in dark"><figcaption>dark</figcaption></figure>

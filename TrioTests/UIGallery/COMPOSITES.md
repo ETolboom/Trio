@@ -51,6 +51,32 @@ Every composite takes a **required device image and a required fallback image**:
 The sketches below are signatures, not implementations. They are deliberately
 narrow: the kit keeps its copy, colours and thresholds, and passes them in.
 
+## The slot rule
+
+The review named the trade: a configurable component costs a change per setting
+and buys nothing. If every row a kit can show is a parameter, then a kit that
+gains or loses a setting forces a change to TesseraUI, a new render and a new
+review - and the component is no more reusable for it. So every surviving
+composite keeps only what it cannot render without:
+
+- its subject, and
+- the required device image and the required fallback image.
+
+Everything a kit might add or drop is a slot: a trailing `@ViewBuilder`
+closure, an array of rows, or a labelled slot the kit fills. The composite
+places the slots in the order it owns; the kit decides whether each one exists
+and what it contains. Adding a setting is then the kit's edit, never a change
+to TesseraUI. The `apiSketch` of each candidate below shows this: the required
+parameters are the subject and the two images, and the rest are defaulted
+slots. A `// slots:` line in each sketch lists what a kit can add or remove.
+
+- **slots:** `DeviceStatusSection` accepts a lifecycle line, a list of notices, and the destructive end action; each is optional and the kit decides whether it exists.
+- **slots:** `PumpManageSection` accepts a lifecycle line (MedtrumKit's patch), the actions area (DanaKit's grid or OmnipodKit's and MedtrumKit's rows), the sync row, and the configuration rows; every one is optional.
+- **slots:** `OnboardingWelcome` accepts the explanation paragraphs, a notice, the placement-guide affordance, the vendor-app block, the primary continue and the cancel; the kit fills whichever it has.
+- **slots:** `PlacementGuide` accepts any number of pages and each page's note, plus the footer (page dots, back/next, done); pager or one long list is the kit's choice.
+- **slots:** `LoginScreen` accepts the form fields (including a region picker), the account options, the inline error region, the submit with its spinner, the skip or cancel, and the legal footnote.
+- **slots:** `AccountSection` accepts extra rows, the lockout notice, the sharing rows and their footer, the destructive sign out, and the explanatory footnote.
+
 ## Candidate count per area
 
 | area | candidates | ids |
@@ -122,17 +148,17 @@ candidate in the survey and three entries in the registry, by design.
 - **apiSketch:**
 
   ```swift
-  // Both images are required: non-optional, no default argument.
-  // Omitting either is a compile error, not a silent blank.
+  // Only the subject and the two images are required: omitting an image is a
+  // compile error, not a silent blank.
   DeviceStatusSection(
-      deviceImage: Image,            // required
-      deviceFallback: Image,         // required
-      lifecycle: DeviceLifecycle,    // .noDevice, .connecting, .warmup(progress:),
-                                     // .active(progress:), .expired
-      status: DeviceStatus,          // icon, title, message, severity
-      notices: [DeviceNotice] = [],  // ordered, each with its own optional action
-      endAction: DeviceAction? = nil // destructive last row
+      status: DeviceStatus,                            // subject: icon, title, message
+      deviceImage: Image,                              // required
+      deviceFallback: Image,                           // required
+      lifecycle: (@ViewBuilder () -> some View)? = nil, // slot: countdown, warmup, spinner
+      notices: [DeviceNotice] = [],                    // slot: any notices, in the kit's order
+      endAction: (() -> Void)? = nil                   // slot: destructive way out
   )
+  // slots: lifecycle line, notices, end action
   ```
 
 - **Stays kit-specific:** colour thresholds, the warmup/expiry copy, the
@@ -180,16 +206,17 @@ candidate in the survey and three entries in the registry, by design.
 - **apiSketch:**
 
   ```swift
-  // Both images are required: non-optional, no default argument.
+  // Only the subject and the two images are required.
   PumpManageSection(
-      deviceImage: Image,               // required
-      deviceFallback: Image,            // required
-      summary: PumpSummary,             // delivery state + reservoir level + colour
-      actions: [PumpAction],            // suspend/resume, start/stop temp basal
-      sync: PumpSyncRow,                // sync data, link state, last sync, ages
-      configuration: [PumpConfigRow],   // insulin type, speed, refill, time
-      actionLayout: PumpActionLayout    // .grid (DanaKit) or .rows (Omnipod, Medtrum)
+      summary: PumpSummary,                            // subject: delivery + reservoir + colour
+      deviceImage: Image,                              // required
+      deviceFallback: Image,                           // required
+      lifecycle: (@ViewBuilder () -> some View)? = nil,      // slot: MedtrumKit patch line
+      actions: (@ViewBuilder () -> some View)? = nil,        // slot: DanaKit grid or rows
+      sync: (@ViewBuilder () -> some View)? = nil,           // slot: sync and link rows
+      configuration: (@ViewBuilder () -> some View)? = nil   // slot: the kit's settings
   )
+  // slots: lifecycle, actions (grid or rows), sync, configuration
   ```
 
 - **Stays kit-specific:** pump artwork and hero height, which configuration rows
@@ -233,17 +260,15 @@ candidate in the survey and three entries in the registry, by design.
 - **apiSketch:**
 
   ```swift
-  // Both images are required: non-optional, no default argument.
+  // Only the subject and the two images are required.
   OnboardingWelcome(
-      deviceImage: Image,           // required
-      deviceFallback: Image,        // required
-      title: Text,
-      explanation: [Text],          // one or two paragraphs, in order
-      notice: DeviceNotice? = nil,  // expiry warning, "before you begin"
-      secondaryAction: DeviceAction? = nil,  // placement / how-to-apply guide
-      primaryAction: DeviceAction,           // continue or pair
-      cancelAction: DeviceAction? = nil
+      title: Text,                                     // subject
+      deviceImage: Image,                              // required
+      deviceFallback: Image,                           // required
+      content: (@ViewBuilder () -> some View)? = nil,  // slot: explanation, notice, vendor app
+      actions: (@ViewBuilder () -> some View)? = nil   // slot: guide, continue, cancel
   )
+  // slots: explanation, notice, vendor-app block, guide affordance, continue, cancel
   ```
 
 - **Stays kit-specific:** the artwork, the copy, whether the secondary
@@ -286,19 +311,20 @@ candidate in the survey and three entries in the registry, by design.
 - **apiSketch:**
 
   ```swift
-  // Both images are required: non-optional, no default argument.
+  // Only the page list and the two images are required.
   DevicePlacementGuide(
-      steps: [DeviceGuideStep],
-      heroImage: Image,        // required: the device or applicator on the entry page
-      heroFallback: Image,     // required
-      didFinish: () -> Void
+      deviceImage: Image,                             // required: the entry hero
+      deviceFallback: Image,                          // required
+      pages: [DeviceGuidePage],                       // the subject: any number of steps
+      footer: (@ViewBuilder () -> some View)? = nil   // slot: dots, back/next, done
   )
+  // slots: page count and copy, each page note, footer (dots, back/next, done)
 
-  struct DeviceGuideStep {
-      let section: Text        // "STEP 2" or "APPLY OVERPATCH"
+  struct DeviceGuidePage {
+      let section: Text        // STEP 2 or APPLY OVERPATCH
       let title: Text
       let body: Text
-      let note: DeviceNote?    // note or caution, rendered as the kit chooses
+      let note: Text?          // slot: note or caution, rendered as the kit chooses
       let image: Image         // required: the step illustration
       let fallback: Image      // required
   }
@@ -345,18 +371,17 @@ candidate in the survey and three entries in the registry, by design.
 - **apiSketch:**
 
   ```swift
-  // Both images are required: non-optional, no default argument.
+  // Only the subject and the two images are required.
   DeviceLoginScreen(
-      providerImage: Image,        // required: the account provider's mark
-      providerFallback: Image,     // required
-      title: Text,
-      fields: [DeviceCredentialField],   // username/email, password, optional region
-      options: [DeviceLoginOption],      // keep me logged in + its explanation
-      error: Text?,                      // inline failure region, above submit
-      submit: DeviceAction,              // primary, spinner inside while busy
-      secondary: DeviceAction? = nil,    // Not Now / Cancel
-      legal: Text? = nil                 // help or legal footnote
+      title: Text,                                    // subject
+      providerImage: Image,                           // required: the provider's mark
+      providerFallback: Image,                        // required
+      form: (@ViewBuilder () -> some View)? = nil,    // slot: fields, region picker
+      error: (@ViewBuilder () -> some View)? = nil,   // slot: inline failure region
+      actions: (@ViewBuilder () -> some View)? = nil, // slot: submit with spinner, skip
+      footer: (@ViewBuilder () -> some View)? = nil   // slot: legal or help footnote
   )
+  // slots: form fields, account options, error region, submit, skip/cancel, legal footnote
   ```
 
 - **Stays kit-specific:** the provider mark, the copy around what happens to the
@@ -399,17 +424,18 @@ candidate in the survey and three entries in the registry, by design.
 - **apiSketch:**
 
   ```swift
-  // Both images are required: non-optional, no default argument.
+  // Only the subject and the two images are required.
   DeviceAccountSection(
-      providerImage: Image,          // required: provider or account mark
-      providerFallback: Image,       // required
-      identity: [DeviceKeyValue],    // email / username rows
-      session: DeviceSessionState,   // active(expiresAt:) or expired
-      lockout: DeviceNotice? = nil,  // signed in elsewhere + re-auth action
-      sharing: [DeviceShareRow] = [],// upload status or tier choice
-      signOut: DeviceAction,         // destructive, with confirmation
-      footnote: Text? = nil
+      account: DeviceAccount,                         // subject: identity + session state
+      providerImage: Image,                           // required: provider or account mark
+      providerFallback: Image,                        // required
+      rows: (@ViewBuilder () -> some View)? = nil,    // slot: extra kit rows
+      notice: (@ViewBuilder () -> some View)? = nil,  // slot: lockout or upload failure
+      sharing: (@ViewBuilder () -> some View)? = nil, // slot: sharing rows + footer
+      signOut: (() -> Void)? = nil,                   // slot: destructive action
+      footnote: (@ViewBuilder () -> some View)? = nil // slot: explanatory footnote
   )
+  // slots: extra rows, lockout notice, sharing rows, sign out, footnote
   ```
 
 - **Stays kit-specific:** the provider, the sharing tiers, the upload-status
@@ -448,7 +474,7 @@ Ids are review keys: do not rename them, and snapshot names are
 - `onboarding-area`: `composite-onboarding-welcome`, `composite-placement-guide`
 - `account-area`: `composite-login`, `composite-account-section`
 
-Every new candidate is registered with kind composite, verdict pending, a
+Every new candidate is registered with kind composite, a recorded verdict, a
 provenance comment naming the real symbol, and a specimen that either renders
 the kit's own view (Tier A) or recomposes it with fixed data (Tier B) when the
 composition is private or needs a live manager.

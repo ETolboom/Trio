@@ -670,6 +670,8 @@ Derived from the verdicts above: splits expanded, merges collapsed into the comp
 
 Derived from the composite verdicts above, the same way: splits expanded, merges collapsed into the composite they name, drops excluded. None of these names is one of the 15 Phase 1 components.
 
+Every composite here is slot-based: it keeps only its subject and the required device image plus required fallback image, and passes everything a kit might add or drop as a slot - a trailing ViewBuilder closure, an array of rows, or a labelled slot the kit fills. Adding a setting is the kit's edit, not a change to TesseraUI; a configurable parameter list costs a change per setting and buys nothing.
+
 | # | composite | from | verdict | variant | the human's note |
 |---|---|---|---|---|---|
 | 1 | `DeviceStatusSection` | `composite-device-status-section` | adopt | Syai statusSection | - |

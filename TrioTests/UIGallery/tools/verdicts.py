@@ -364,6 +364,15 @@ def build_block(
         "these names is one of the 15 Phase 1 components."
     )
     lines.append("")
+    lines.append(
+        "Every composite here is slot-based: it keeps only its subject and the "
+        "required device image plus required fallback image, and passes everything "
+        "a kit might add or drop as a slot - a trailing ViewBuilder closure, an "
+        "array of rows, or a labelled slot the kit fills. Adding a setting is the "
+        "kit's edit, not a change to TesseraUI; a configurable parameter list costs "
+        "a change per setting and buys nothing."
+    )
+    lines.append("")
     lines.append("| # | composite | from | verdict | variant | the human's note |")
     lines.append("|---|---|---|---|---|---|")
     lines.extend(_contract_rows(derived_composites, with_notes=True))
