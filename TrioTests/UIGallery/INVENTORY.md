@@ -1,9 +1,14 @@
 # Phase 1 UI inventory — CGM and pump kits
 
 Phase 1 produces no shared library. It produces this inventory and a render
-gallery so the 16 candidates can be reviewed one by one and marked
+gallery so the candidates can be reviewed one by one and marked
 `adopt | adopt-with-changes | keep-local | drop`. That verdict is the input to
 Phase 2.
+
+The review covered 16 candidates. One of them, `scanner`, was marked `split`, so
+its verdict was executed: the inventory now holds 17 entries, with
+`scanner-discovery` and `scanner-pairing` in place of `scanner`, and the derived
+Phase 2 contract is still the same 15 components.
 
 The inventory is data, not prose: `GalleryRegistry.swift` holds the candidates
 and `tools/port_manifest.py` generates the tables below from it by scanning the
@@ -78,17 +83,18 @@ the block is stale.
 | 3 | `status-display` | Status display model (severity to icon, colour, title, message) | A | 2 | `GuidanceColors` | low - the only LoopKitUI dependency is GuidanceColors |
 | 4 | `error-summary` | Error summary (icon, bold description, footnote recovery) | A | 3 | `GuidanceColors`, `guidanceColors` | low - GuidanceColors for the icon colour |
 | 5 | `account-login` | Account login | B | 2 | `dismissAction`, `appName`, `guidanceColors`, `ActionButtonStyle`, `ActivityIndicator` | low - own button style and spinner |
-| 6 | `scanner` | Scanner and pairing list | B | 5 | `isPresented`, `dismissAction`, `ActivityIndicator` | low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner |
-| 7 | `guide-carousel` | Guided step carousel | B | 4 | `ActionButtonStyle`, `actionButtonStyle`, `appName` | low - own primary button replaces ActionButtonStyle |
-| 8 | `callout` | Callout (note and caution) | B | 2 | none | free - a tinted rounded box, a Label and footnote text only |
-| 9 | `calibration-flow` | Calibration flow (advice, entry, large-difference warning) | B | 4 | `ActionButtonStyle`, `actionButtonStyle`, `guidanceColors`, `insetGroupedListStyle`, `DisplayGlucosePreference` | medium - needs a glucose formatting protocol to shed DisplayGlucosePreference |
-| 10 | `action-cards` | Action card grid | B | 3 | `guidanceColors`, `insulinTintColor`, `ActivityIndicator` | low - GuidanceColors and insulinTintColor become tokens |
-| 11 | `choice-list` | Choice list (radio row with subtitle, badge, disabled) | A | 3 | `CheckmarkListItem`, `insetGroupedListStyle`, `appName`, `actionButtonStyle` | low - CheckmarkListItem is the one real LoopKitUI dependency |
-| 12 | `temp-basal` | Manual temp basal entry | A | 3 | `ActionButtonStyle`, `guidanceColors`, `appName`, `PumpManagerError`, `QuantityFormatter`, `LoopQuantity` | medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models |
-| 13 | `insulin-type` | Insulin type confirmation | A | 3 | `InsulinType`, `InsulinTypeChooser`, `actionButtonStyle`, `insetGroupedListStyle` | medium - InsulinType is a LoopKit model; port it or take an id plus display pair |
-| 14 | `reservoir` | Reservoir gauge | A | 3 | `LocalizedString` | free - only the LocalizedString helper; the gauge itself is art |
-| 15 | `setup-complete` | Setup complete | A | 3 | `appName`, `actionButtonStyle` | low - appName plus the action button style |
-| 16 | `card` | Card container | A | 3 | none | free - plain SwiftUI shapes |
+| 6 | `scanner-discovery` | Discovery list (pick a locally found device) | B | 3 | `isPresented`, `dismissAction`, `ActivityIndicator` | low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner |
+| 7 | `scanner-pairing` | Pairing run (connect to whatever accepts the code) | B | 2 | `guidanceColors`, `actionButtonStyle` | low - own primary and secondary button style replaces ActionButtonStyle; the elapsed clock stays the kit's |
+| 8 | `guide-carousel` | Guided step carousel | B | 4 | `ActionButtonStyle`, `actionButtonStyle`, `appName` | low - own primary button replaces ActionButtonStyle |
+| 9 | `callout` | Callout (note and caution) | B | 2 | none | free - a tinted rounded box, a Label and footnote text only |
+| 10 | `calibration-flow` | Calibration flow (advice, entry, large-difference warning) | B | 4 | `ActionButtonStyle`, `actionButtonStyle`, `guidanceColors`, `insetGroupedListStyle`, `DisplayGlucosePreference` | medium - needs a glucose formatting protocol to shed DisplayGlucosePreference |
+| 11 | `action-cards` | Action card grid | B | 3 | `guidanceColors`, `insulinTintColor`, `ActivityIndicator` | low - GuidanceColors and insulinTintColor become tokens |
+| 12 | `choice-list` | Choice list (radio row with subtitle, badge, disabled) | A | 3 | `CheckmarkListItem`, `insetGroupedListStyle`, `appName`, `actionButtonStyle` | low - CheckmarkListItem is the one real LoopKitUI dependency |
+| 13 | `temp-basal` | Manual temp basal entry | A | 3 | `ActionButtonStyle`, `guidanceColors`, `appName`, `PumpManagerError`, `QuantityFormatter`, `LoopQuantity` | medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models |
+| 14 | `insulin-type` | Insulin type confirmation | A | 3 | `InsulinType`, `InsulinTypeChooser`, `actionButtonStyle`, `insetGroupedListStyle` | medium - InsulinType is a LoopKit model; port it or take an id plus display pair |
+| 15 | `reservoir` | Reservoir gauge | A | 3 | `LocalizedString` | free - only the LocalizedString helper; the gauge itself is art |
+| 16 | `setup-complete` | Setup complete | A | 3 | `appName`, `actionButtonStyle` | low - appName plus the action button style |
+| 17 | `card` | Card container | A | 3 | none | free - plain SwiftUI shapes |
 
 ### lifecycle-bar - Lifecycle bar (Tier A)
 
@@ -194,29 +200,47 @@ Cited sources:
 | `ActionButtonStyle` | LoopKitUI | `SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:94` | 1 |
 | `ActivityIndicator` | LoopKitUI | `SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:89` | 1 |
 
-### scanner - Scanner and pairing list (Tier B)
+### scanner-discovery - Discovery list (pick a locally found device) (Tier B)
 
-What it is: Six radar/list pairing screens with no shared row or empty state: DanaKitScanView, G7PairingView, AccuChek ScanView, EversenseScanView, SyaiApplicatorScannerView.
+What it is: A list of devices found nearby that the user picks from: DanaKitScanView, AccuChek ScanView and Eversense EversenseScanView are the same List, section header and tappable row, with no signal strength on the row and no empty state.
 
-API sketch: `DeviceScanList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)`
+API sketch: `DeviceDiscoveryList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)`
 
-Stays kit-specific: Empty-state copy, radar versus list presentation, and Syai's VisionKit applicator scanner stay local.
+Stays kit-specific: Empty-state copy, the connecting spinner's placement, and Dana-RS v3's pincode prompt stay local.
 
 Port cost: low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner
 
 Cited sources:
 
 - `DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift` (DanaKitScanView)
-- `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift` (G7PairingView)
 - `AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift` (ScanView)
 - `EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift` (EversenseScanView)
-- `SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift` (SyaiApplicatorScannerView)
 
 | Symbol | Module | Evidence | Hits |
 |---|---|---|---|
 | `isPresented` | LoopKitUI | `DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:5`, `DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:48`, `DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:55` | 3 |
 | `dismissAction` | LoopKitUI | `DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:6`, `EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift:6` | 2 |
 | `ActivityIndicator` | LoopKitUI | `DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:26`, `AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift:37`, `EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift:58` | 3 |
+
+### scanner-pairing - Pairing run (connect to whatever accepts the code) (Tier B)
+
+What it is: A run that works through the sensors in range until one accepts the code, and has to show it is still working: G7PairingView with G7SensorHero, plus Syai's applicator QR scanner, which connects to the code it read.
+
+API sketch: `DevicePairingConnect(isWorking:elapsed:status:problem:onRetry:onEditCode:onCancel:)`
+
+Stays kit-specific: The copy per state, the hero art, and what the code identifies (G7 a sensor, Syai a MAC) stay local.
+
+Port cost: low - own primary and secondary button style replaces ActionButtonStyle; the elapsed clock stays the kit's
+
+Cited sources:
+
+- `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift` (G7PairingView)
+- `SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift` (SyaiApplicatorScannerView)
+
+| Symbol | Module | Evidence | Hits |
+|---|---|---|---|
+| `guidanceColors` | LoopKitUI | `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:33`, `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:109` | 2 |
+| `actionButtonStyle` | LoopKitUI | `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:132`, `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:136`, `G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:142` | 3 |
 
 ### guide-carousel - Guided step carousel (Tier B)
 
@@ -439,7 +463,7 @@ Cited sources:
 |---|---|---|---|
 | none | - | no LoopKit/LoopKitUI symbol in the cited sources | 0 |
 
-Coverage: 16 candidates, 42 cited source paths (all present), 42 LoopKit/LoopKitUI symbol rows.
+Coverage: 17 candidates, 42 cited source paths (all present), 44 LoopKit/LoopKitUI symbol rows.
 
 <!-- END PORT MANIFEST -->
 
@@ -535,9 +559,16 @@ The vocabulary is `adopt`, `adopt-with-changes`, `keep-local`, `merge`,
 `split` or `drop`. `merge` names the component the candidate collapses into;
 `split` names the components it expands into, separated by ` + `; `drop` names
 no component.
-All 16 candidates stay in the registry, with their ids and their snapshots: an
-id is a review key and the images are the evidence for the decision, so nothing
-is renamed or re-recorded to record a verdict.
+
+An id is a review key and its snapshots are the evidence for the decision, so a
+verdict never renames an id and never re-records a snapshot. The one place the
+ids moved is the executed split: `scanner` was reviewed as one candidate and now
+lives as the two candidates its verdict named, `scanner-discovery` and
+`scanner-pairing`, each with its own render, and `scanner`'s own snapshots are
+retired so nothing is orphaned. The review's sentence is carried verbatim on the
+two rows it splits into. `action-cards` keeps its id and was re-recorded for the
+same reason: the review asked for a state to be added, so its render is a
+superset of what it showed before.
 
 `tools/verdicts.py` turns the verdicts into the Phase 2 component list by
 expanding splits, collapsing merges and excluding drops:
@@ -552,7 +583,7 @@ list that is not the 15 named components.
 
 <!-- BEGIN REVIEW VERDICTS: generated by tools/verdicts.py, do not edit -->
 
-### Verdicts, one per reviewed candidate
+### Verdicts, one per inventory candidate
 
 | # | id | verdict | proposed name | variant | the human's note |
 |---|---|---|---|---|---|
@@ -561,17 +592,18 @@ list that is not the 15 named components.
 | 3 | `status-display` | adopt | `DeviceStatus` | - | the model plus the row; vital and generic for every sensor |
 | 4 | `error-summary` | adopt | `ErrorSummary` | - | - |
 | 5 | `account-login` | adopt-with-changes | `AccountLogin` | - | email and password fields left-aligned not centred |
-| 6 | `scanner` | split | `DeviceDiscoveryList` + `DevicePairingConnect` | - | the first is a user choice among locally found devices, the second scans and connects to whatever accepts the code |
-| 7 | `guide-carousel` | adopt | `GuideCarousel` | SyaiKit | - |
-| 8 | `callout` | adopt | `Callout` | - | - |
-| 9 | `calibration-flow` | adopt | `CalibrationFlow` | - | - |
-| 10 | `action-cards` | adopt-with-changes | `ActionCards` | - | the pump management card only, and it must also show the temp-basal-stopped state where Set manual temp basal is enabled |
-| 11 | `choice-list` | adopt-with-changes | `ChoiceList` | - | Omnipod PodTypeChooser layout with the indicator on the right to match the insulin type chooser, plus Syai's Recommended badge |
-| 12 | `temp-basal` | adopt | `TempBasalEntry` | - | - |
-| 13 | `insulin-type` | adopt | `InsulinTypeConfirmation` | - | - |
-| 14 | `reservoir` | adopt-with-changes | `ReservoirGauge` | - | a generic capsule, not the pod icon, because only Omnipod has that art |
-| 15 | `setup-complete` | adopt | `SetupComplete` | G7SensorKit | - |
-| 16 | `card` | drop | - | - | a section with three rows, not its own component |
+| 6 | `scanner-discovery` | adopt | `DeviceDiscoveryList` | - | the first is a user choice among locally found devices |
+| 7 | `scanner-pairing` | adopt | `DevicePairingConnect` | - | the second scans and connects to whatever accepts the code |
+| 8 | `guide-carousel` | adopt | `GuideCarousel` | SyaiKit | - |
+| 9 | `callout` | adopt | `Callout` | - | - |
+| 10 | `calibration-flow` | adopt | `CalibrationFlow` | - | - |
+| 11 | `action-cards` | adopt-with-changes | `ActionCards` | - | the pump management card only, and it must also show the temp-basal-stopped state where Set manual temp basal is enabled |
+| 12 | `choice-list` | adopt-with-changes | `ChoiceList` | - | Omnipod PodTypeChooser layout with the indicator on the right to match the insulin type chooser, plus Syai's Recommended badge |
+| 13 | `temp-basal` | adopt | `TempBasalEntry` | - | - |
+| 14 | `insulin-type` | adopt | `InsulinTypeConfirmation` | - | - |
+| 15 | `reservoir` | adopt-with-changes | `ReservoirGauge` | - | a generic capsule, not the pod icon, because only Omnipod has that art |
+| 16 | `setup-complete` | adopt | `SetupComplete` | G7SensorKit | - |
+| 17 | `card` | drop | - | - | a section with three rows, not its own component |
 
 ### The derived Phase 2 contract: 15 components
 
@@ -583,8 +615,8 @@ Derived from the verdicts above: splits expanded, merges collapsed into the comp
 | 2 | `DeviceStatus` | `status-display` + `status-row` | adopt | - |
 | 3 | `ErrorSummary` | `error-summary` | adopt | - |
 | 4 | `AccountLogin` | `account-login` | adopt-with-changes | - |
-| 5 | `DeviceDiscoveryList` | `scanner` | split | - |
-| 6 | `DevicePairingConnect` | `scanner` | split | - |
+| 5 | `DeviceDiscoveryList` | `scanner-discovery` | adopt | - |
+| 6 | `DevicePairingConnect` | `scanner-pairing` | adopt | - |
 | 7 | `GuideCarousel` | `guide-carousel` | adopt | SyaiKit |
 | 8 | `Callout` | `callout` | adopt | - |
 | 9 | `CalibrationFlow` | `calibration-flow` | adopt | - |
@@ -595,7 +627,7 @@ Derived from the verdicts above: splits expanded, merges collapsed into the comp
 | 14 | `ReservoirGauge` | `reservoir` | adopt-with-changes | - |
 | 15 | `SetupComplete` | `setup-complete` | adopt | G7SensorKit |
 
-Coverage: 16 reviewed candidates, 15 components (1 split, 1 merged, 1 dropped).
+Coverage: 17 inventory candidates, 15 components (0 split, 1 merged, 1 dropped).
 
 <!-- END REVIEW VERDICTS -->
 

@@ -83,7 +83,10 @@ struct GalleryCandidate: Identifiable {
 /// data, so a wrong-looking render is a wrapper problem, not a verdict on the
 /// component.
 enum GalleryRegistry {
-    /// The 16 approved candidates, in the order the plan lists them.
+    /// The inventory entries, in the order the review lists them: the 16
+    /// reviewed candidates, except that `scanner`'s `split` verdict was executed
+    /// as the two candidates it named (`scanner-discovery`, `scanner-pairing`),
+    /// so 17 entries carry 16 decisions and the 15 Phase 2 components.
     static let candidates: [GalleryCandidate] = [
         GalleryCandidate(
             id: "lifecycle-bar",
@@ -204,34 +207,53 @@ enum GalleryRegistry {
             ]
         ),
         GalleryCandidate(
-            id: "scanner",
-            title: "Scanner and pairing list",
+            id: "scanner-discovery",
+            title: "Discovery list (pick a locally found device)",
             tier: .b,
-            whatItIs: "Six radar/list pairing screens with no shared row or empty state: DanaKitScanView, G7PairingView, AccuChek ScanView, EversenseScanView, SyaiApplicatorScannerView.",
-            apiSketch: "DeviceScanList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)",
-            kitSpecific: "Empty-state copy, radar versus list presentation, and Syai's VisionKit applicator scanner stay local.",
+            whatItIs: "A list of devices found nearby that the user picks from: DanaKitScanView, AccuChek ScanView and Eversense EversenseScanView are the same List, section header and tappable row, with no signal strength on the row and no empty state.",
+            apiSketch: "DeviceDiscoveryList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)",
+            kitSpecific: "Empty-state copy, the connecting spinner's placement, and Dana-RS v3's pincode prompt stay local.",
             portCost: "low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner",
-            verdict: "split",
-            proposedName: "DeviceDiscoveryList + DevicePairingConnect",
-            verdictNote: "the first is a user choice among locally found devices, the second scans and connects to whatever accepts the code",
+            verdict: "adopt",
+            proposedName: "DeviceDiscoveryList",
+            verdictNote: "the first is a user choice among locally found devices",
             variant: "",
             sources: [
                 GallerySource(path: "DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift", symbol: "DanaKitScanView"),
-                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
                 GallerySource(path: "AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift", symbol: "ScanView"),
                 GallerySource(
                     path: "EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift",
                     symbol: "EversenseScanView"
-                ),
-                GallerySource(
-                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift",
-                    symbol: "SyaiApplicatorScannerView"
                 )
             ],
             loopKitSymbols: [
                 GalleryLoopKitSymbol(name: "isPresented", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "dismissAction", module: "LoopKitUI"),
                 GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
+            ]
+        ),
+        GalleryCandidate(
+            id: "scanner-pairing",
+            title: "Pairing run (connect to whatever accepts the code)",
+            tier: .b,
+            whatItIs: "A run that works through the sensors in range until one accepts the code, and has to show it is still working: G7PairingView with G7SensorHero, plus Syai's applicator QR scanner, which connects to the code it read.",
+            apiSketch: "DevicePairingConnect(isWorking:elapsed:status:problem:onRetry:onEditCode:onCancel:)",
+            kitSpecific: "The copy per state, the hero art, and what the code identifies (G7 a sensor, Syai a MAC) stay local.",
+            portCost: "low - own primary and secondary button style replaces ActionButtonStyle; the elapsed clock stays the kit's",
+            verdict: "adopt",
+            proposedName: "DevicePairingConnect",
+            verdictNote: "the second scans and connects to whatever accepts the code",
+            variant: "",
+            sources: [
+                GallerySource(path: "G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift", symbol: "G7PairingView"),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift",
+                    symbol: "SyaiApplicatorScannerView"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "actionButtonStyle", module: "LoopKitUI")
             ]
         ),
         GalleryCandidate(

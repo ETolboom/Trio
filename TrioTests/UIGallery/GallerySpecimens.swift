@@ -37,8 +37,11 @@ extension GalleryRegistry {
         GallerySpecimen(id: "account-login", tier: .b) {
             AccountLoginSpecimen()
         },
-        GallerySpecimen(id: "scanner", tier: .b) {
-            ScannerSpecimen()
+        GallerySpecimen(id: "scanner-discovery", tier: .b) {
+            ScannerDiscoverySpecimen()
+        },
+        GallerySpecimen(id: "scanner-pairing", tier: .b) {
+            ScannerPairingSpecimen()
         },
         GallerySpecimen(id: "guide-carousel", tier: .b) {
             GuideCarouselSpecimen()

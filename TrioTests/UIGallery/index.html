@@ -48,7 +48,7 @@ ul.sources li { margin: 2px 0; }
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">16 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>.</p>
+<p class="lede">17 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -58,17 +58,18 @@ ul.sources li { margin: 2px 0; }
 <tr><td>3</td><td><a href="#c-status-display"><code>status-display</code></a></td><td><span class="tier tier-a">A</span></td><td>Status display model (severity to icon, colour, title, message)</td><td>2</td><td><code>GuidanceColors</code></td><td>low - the only LoopKitUI dependency is GuidanceColors</td><td data-diffing="verdict-summary-status-display"><code>DeviceStatus</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
 <tr><td>4</td><td><a href="#c-error-summary"><code>error-summary</code></a></td><td><span class="tier tier-a">A</span></td><td>Error summary (icon, bold description, footnote recovery)</td><td>3</td><td><code>GuidanceColors</code>, <code>guidanceColors</code></td><td>low - GuidanceColors for the icon colour</td><td data-diffing="verdict-summary-error-summary"><code>ErrorSummary</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
 <tr><td>5</td><td><a href="#c-account-login"><code>account-login</code></a></td><td><span class="tier tier-b">B</span></td><td>Account login</td><td>2</td><td><code>dismissAction</code>, <code>appName</code>, <code>guidanceColors</code>, <code>ActionButtonStyle</code>, <code>ActivityIndicator</code></td><td>low - own button style and spinner</td><td data-diffing="verdict-summary-account-login"><code>AccountLogin</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
-<tr><td>6</td><td><a href="#c-scanner"><code>scanner</code></a></td><td><span class="tier tier-b">B</span></td><td>Scanner and pairing list</td><td>5</td><td><code>isPresented</code>, <code>dismissAction</code>, <code>ActivityIndicator</code></td><td>low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner</td><td data-diffing="verdict-summary-scanner"><code>DeviceDiscoveryList</code>, <code>DevicePairingConnect</code><br><span class="verdict-tag verdict-split">split</span></td></tr>
-<tr><td>7</td><td><a href="#c-guide-carousel"><code>guide-carousel</code></a></td><td><span class="tier tier-b">B</span></td><td>Guided step carousel</td><td>4</td><td><code>ActionButtonStyle</code>, <code>actionButtonStyle</code>, <code>appName</code></td><td>low - own primary button replaces ActionButtonStyle</td><td data-diffing="verdict-summary-guide-carousel"><code>GuideCarousel</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>8</td><td><a href="#c-callout"><code>callout</code></a></td><td><span class="tier tier-b">B</span></td><td>Callout (note and caution)</td><td>2</td><td>none</td><td>free - a tinted rounded box, a Label and footnote text only</td><td data-diffing="verdict-summary-callout"><code>Callout</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>9</td><td><a href="#c-calibration-flow"><code>calibration-flow</code></a></td><td><span class="tier tier-b">B</span></td><td>Calibration flow (advice, entry, large-difference warning)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>actionButtonStyle</code>, <code>guidanceColors</code>, <code>insetGroupedListStyle</code>, <code>DisplayGlucosePreference</code></td><td>medium - needs a glucose formatting protocol to shed DisplayGlucosePreference</td><td data-diffing="verdict-summary-calibration-flow"><code>CalibrationFlow</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>10</td><td><a href="#c-action-cards"><code>action-cards</code></a></td><td><span class="tier tier-b">B</span></td><td>Action card grid</td><td>3</td><td><code>guidanceColors</code>, <code>insulinTintColor</code>, <code>ActivityIndicator</code></td><td>low - GuidanceColors and insulinTintColor become tokens</td><td data-diffing="verdict-summary-action-cards"><code>ActionCards</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
-<tr><td>11</td><td><a href="#c-choice-list"><code>choice-list</code></a></td><td><span class="tier tier-a">A</span></td><td>Choice list (radio row with subtitle, badge, disabled)</td><td>3</td><td><code>CheckmarkListItem</code>, <code>insetGroupedListStyle</code>, <code>appName</code>, <code>actionButtonStyle</code></td><td>low - CheckmarkListItem is the one real LoopKitUI dependency</td><td data-diffing="verdict-summary-choice-list"><code>ChoiceList</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
-<tr><td>12</td><td><a href="#c-temp-basal"><code>temp-basal</code></a></td><td><span class="tier tier-a">A</span></td><td>Manual temp basal entry</td><td>3</td><td><code>ActionButtonStyle</code>, <code>guidanceColors</code>, <code>appName</code>, <code>PumpManagerError</code>, <code>QuantityFormatter</code>, <code>LoopQuantity</code></td><td>medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models</td><td data-diffing="verdict-summary-temp-basal"><code>TempBasalEntry</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>13</td><td><a href="#c-insulin-type"><code>insulin-type</code></a></td><td><span class="tier tier-a">A</span></td><td>Insulin type confirmation</td><td>3</td><td><code>InsulinType</code>, <code>InsulinTypeChooser</code>, <code>actionButtonStyle</code>, <code>insetGroupedListStyle</code></td><td>medium - InsulinType is a LoopKit model; port it or take an id plus display pair</td><td data-diffing="verdict-summary-insulin-type"><code>InsulinTypeConfirmation</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>14</td><td><a href="#c-reservoir"><code>reservoir</code></a></td><td><span class="tier tier-a">A</span></td><td>Reservoir gauge</td><td>3</td><td><code>LocalizedString</code></td><td>free - only the LocalizedString helper; the gauge itself is art</td><td data-diffing="verdict-summary-reservoir"><code>ReservoirGauge</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
-<tr><td>15</td><td><a href="#c-setup-complete"><code>setup-complete</code></a></td><td><span class="tier tier-a">A</span></td><td>Setup complete</td><td>3</td><td><code>appName</code>, <code>actionButtonStyle</code></td><td>low - appName plus the action button style</td><td data-diffing="verdict-summary-setup-complete"><code>SetupComplete</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>16</td><td><a href="#c-card"><code>card</code></a></td><td><span class="tier tier-a">A</span></td><td>Card container</td><td>3</td><td>none</td><td>free - plain SwiftUI shapes</td><td data-diffing="verdict-summary-card"><span class="muted">no component</span><br><span class="verdict-tag verdict-drop">drop</span></td></tr>
+<tr><td>6</td><td><a href="#c-scanner-discovery"><code>scanner-discovery</code></a></td><td><span class="tier tier-b">B</span></td><td>Discovery list (pick a locally found device)</td><td>3</td><td><code>isPresented</code>, <code>dismissAction</code>, <code>ActivityIndicator</code></td><td>low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner</td><td data-diffing="verdict-summary-scanner-discovery"><code>DeviceDiscoveryList</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>7</td><td><a href="#c-scanner-pairing"><code>scanner-pairing</code></a></td><td><span class="tier tier-b">B</span></td><td>Pairing run (connect to whatever accepts the code)</td><td>2</td><td><code>guidanceColors</code>, <code>actionButtonStyle</code></td><td>low - own primary and secondary button style replaces ActionButtonStyle; the elapsed clock stays the kit&#x27;s</td><td data-diffing="verdict-summary-scanner-pairing"><code>DevicePairingConnect</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>8</td><td><a href="#c-guide-carousel"><code>guide-carousel</code></a></td><td><span class="tier tier-b">B</span></td><td>Guided step carousel</td><td>4</td><td><code>ActionButtonStyle</code>, <code>actionButtonStyle</code>, <code>appName</code></td><td>low - own primary button replaces ActionButtonStyle</td><td data-diffing="verdict-summary-guide-carousel"><code>GuideCarousel</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>9</td><td><a href="#c-callout"><code>callout</code></a></td><td><span class="tier tier-b">B</span></td><td>Callout (note and caution)</td><td>2</td><td>none</td><td>free - a tinted rounded box, a Label and footnote text only</td><td data-diffing="verdict-summary-callout"><code>Callout</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>10</td><td><a href="#c-calibration-flow"><code>calibration-flow</code></a></td><td><span class="tier tier-b">B</span></td><td>Calibration flow (advice, entry, large-difference warning)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>actionButtonStyle</code>, <code>guidanceColors</code>, <code>insetGroupedListStyle</code>, <code>DisplayGlucosePreference</code></td><td>medium - needs a glucose formatting protocol to shed DisplayGlucosePreference</td><td data-diffing="verdict-summary-calibration-flow"><code>CalibrationFlow</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>11</td><td><a href="#c-action-cards"><code>action-cards</code></a></td><td><span class="tier tier-b">B</span></td><td>Action card grid</td><td>3</td><td><code>guidanceColors</code>, <code>insulinTintColor</code>, <code>ActivityIndicator</code></td><td>low - GuidanceColors and insulinTintColor become tokens</td><td data-diffing="verdict-summary-action-cards"><code>ActionCards</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
+<tr><td>12</td><td><a href="#c-choice-list"><code>choice-list</code></a></td><td><span class="tier tier-a">A</span></td><td>Choice list (radio row with subtitle, badge, disabled)</td><td>3</td><td><code>CheckmarkListItem</code>, <code>insetGroupedListStyle</code>, <code>appName</code>, <code>actionButtonStyle</code></td><td>low - CheckmarkListItem is the one real LoopKitUI dependency</td><td data-diffing="verdict-summary-choice-list"><code>ChoiceList</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
+<tr><td>13</td><td><a href="#c-temp-basal"><code>temp-basal</code></a></td><td><span class="tier tier-a">A</span></td><td>Manual temp basal entry</td><td>3</td><td><code>ActionButtonStyle</code>, <code>guidanceColors</code>, <code>appName</code>, <code>PumpManagerError</code>, <code>QuantityFormatter</code>, <code>LoopQuantity</code></td><td>medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models</td><td data-diffing="verdict-summary-temp-basal"><code>TempBasalEntry</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>14</td><td><a href="#c-insulin-type"><code>insulin-type</code></a></td><td><span class="tier tier-a">A</span></td><td>Insulin type confirmation</td><td>3</td><td><code>InsulinType</code>, <code>InsulinTypeChooser</code>, <code>actionButtonStyle</code>, <code>insetGroupedListStyle</code></td><td>medium - InsulinType is a LoopKit model; port it or take an id plus display pair</td><td data-diffing="verdict-summary-insulin-type"><code>InsulinTypeConfirmation</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>15</td><td><a href="#c-reservoir"><code>reservoir</code></a></td><td><span class="tier tier-a">A</span></td><td>Reservoir gauge</td><td>3</td><td><code>LocalizedString</code></td><td>free - only the LocalizedString helper; the gauge itself is art</td><td data-diffing="verdict-summary-reservoir"><code>ReservoirGauge</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
+<tr><td>16</td><td><a href="#c-setup-complete"><code>setup-complete</code></a></td><td><span class="tier tier-a">A</span></td><td>Setup complete</td><td>3</td><td><code>appName</code>, <code>actionButtonStyle</code></td><td>low - appName plus the action button style</td><td data-diffing="verdict-summary-setup-complete"><code>SetupComplete</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>17</td><td><a href="#c-card"><code>card</code></a></td><td><span class="tier tier-a">A</span></td><td>Card container</td><td>3</td><td>none</td><td>free - plain SwiftUI shapes</td><td data-diffing="verdict-summary-card"><span class="muted">no component</span><br><span class="verdict-tag verdict-drop">drop</span></td></tr>
 </tbody>
 </table>
 <section class="candidate" id="c-lifecycle-bar" data-diffing="lifecycle-bar">
@@ -275,27 +276,25 @@ ul.sources li { margin: 2px 0; }
 </dl>
 </div>
 </section>
-<section class="candidate" id="c-scanner" data-diffing="scanner">
-<h2><code>scanner</code> - Scanner and pairing list <span class="tier tier-b">Tier B</span></h2>
-<p>Source files: 5</p>
+<section class="candidate" id="c-scanner-discovery" data-diffing="scanner-discovery">
+<h2><code>scanner-discovery</code> - Discovery list (pick a locally found device) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 3</p>
 <ul class="sources">
 <li><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift</code> (DanaKitScanView)</li>
-<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift</code> (G7PairingView)</li>
 <li><code>AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift</code> (ScanView)</li>
 <li><code>EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift</code> (EversenseScanView)</li>
-<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift</code> (SyaiApplicatorScannerView)</li>
 </ul>
 <div class="shots">
-<figure><img src="__Snapshots__/scanner.light.png" alt="scanner in light"><figcaption>light</figcaption></figure>
-<figure><img src="__Snapshots__/scanner.dark.png" alt="scanner in dark"><figcaption>dark</figcaption></figure>
+<figure><img src="__Snapshots__/scanner-discovery.light.png" alt="scanner-discovery in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/scanner-discovery.dark.png" alt="scanner-discovery in dark"><figcaption>dark</figcaption></figure>
 </div>
 <dl>
 <dt>What it is</dt>
-<dd>Six radar/list pairing screens with no shared row or empty state: DanaKitScanView, G7PairingView, AccuChek ScanView, EversenseScanView, SyaiApplicatorScannerView.</dd>
+<dd>A list of devices found nearby that the user picks from: DanaKitScanView, AccuChek ScanView and Eversense EversenseScanView are the same List, section header and tappable row, with no signal strength on the row and no empty state.</dd>
 <dt>API sketch (what genericizing would change)</dt>
-<dd><code>DeviceScanList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)</code></dd>
+<dd><code>DeviceDiscoveryList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)</code></dd>
 <dt>Stays kit-specific</dt>
-<dd>Empty-state copy, radar versus list presentation, and Syai&#x27;s VisionKit applicator scanner stay local.</dd>
+<dd>Empty-state copy, the connecting spinner&#x27;s placement, and Dana-RS v3&#x27;s pincode prompt stay local.</dd>
 <dt>Port cost</dt>
 <dd>low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner</dd>
 </dl>
@@ -308,14 +307,54 @@ ul.sources li { margin: 2px 0; }
 <tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:26</code>, <code>AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift:37</code>, <code>EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift:58</code></td><td>3</td></tr>
 </tbody>
 </table>
-<div class="verdict" data-diffing="verdict-scanner">
+<div class="verdict" data-diffing="verdict-scanner-discovery">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-split">split</span> <code>DeviceDiscoveryList</code>, <code>DevicePairingConnect</code></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>DeviceDiscoveryList</code></p>
 <dl>
 <dt>Variant</dt>
 <dd><span class="muted">no single kit won</span></dd>
 <dt>Review note</dt>
-<dd>the first is a user choice among locally found devices, the second scans and connects to whatever accepts the code</dd>
+<dd>the first is a user choice among locally found devices</dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-scanner-pairing" data-diffing="scanner-pairing">
+<h2><code>scanner-pairing</code> - Pairing run (connect to whatever accepts the code) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 2</p>
+<ul class="sources">
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift</code> (G7PairingView)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift</code> (SyaiApplicatorScannerView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/scanner-pairing.light.png" alt="scanner-pairing in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/scanner-pairing.dark.png" alt="scanner-pairing in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>A run that works through the sensors in range until one accepts the code, and has to show it is still working: G7PairingView with G7SensorHero, plus Syai&#x27;s applicator QR scanner, which connects to the code it read.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DevicePairingConnect(isWorking:elapsed:status:problem:onRetry:onEditCode:onCancel:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The copy per state, the hero art, and what the code identifies (G7 a sensor, Syai a MAC) stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - own primary and secondary button style replaces ActionButtonStyle; the elapsed clock stays the kit&#x27;s</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:33</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:109</code></td><td>2</td></tr>
+<tr><td><code>actionButtonStyle</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:132</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:136</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift:142</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-scanner-pairing">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>DevicePairingConnect</code></p>
+<dl>
+<dt>Variant</dt>
+<dd><span class="muted">no single kit won</span></dd>
+<dt>Review note</dt>
+<dd>the second scans and connects to whatever accepts the code</dd>
 </dl>
 </div>
 </section>

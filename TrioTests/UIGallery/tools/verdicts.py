@@ -199,7 +199,7 @@ def _code(value: str) -> str:
 
 def build_block(candidates: list[dict], components: list[dict]) -> str:
     lines: list[str] = []
-    lines.append("### Verdicts, one per reviewed candidate")
+    lines.append("### Verdicts, one per inventory candidate")
     lines.append("")
     lines.append("| # | id | verdict | proposed name | variant | the human's note |")
     lines.append("|---|---|---|---|---|---|")
@@ -245,9 +245,9 @@ def build_block(candidates: list[dict], components: list[dict]) -> str:
         return sum(1 for candidate in candidates if candidate["verdict"] == verdict)
 
     lines.append(
-        "Coverage: {reviewed} reviewed candidates, {components} components "
+        "Coverage: {entries} inventory candidates, {components} components "
         "({splits} split, {merges} merged, {drops} dropped).".format(
-            reviewed=len(candidates),
+            entries=len(candidates),
             components=len(components),
             splits=count("split"),
             merges=count("merge"),
