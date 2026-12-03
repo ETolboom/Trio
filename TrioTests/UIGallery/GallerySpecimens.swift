@@ -48,6 +48,24 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "setup-complete", tier: .a) {
             SetupCompleteSpecimen()
+        },
+        GallerySpecimen(id: "action-cards", tier: .b) {
+            ActionCardsSpecimen()
+        },
+        GallerySpecimen(id: "choice-list", tier: .a) {
+            ChoiceListSpecimen()
+        },
+        GallerySpecimen(id: "temp-basal", tier: .a) {
+            TempBasalSpecimen()
+        },
+        GallerySpecimen(id: "insulin-type", tier: .a) {
+            InsulinTypeSpecimen()
+        },
+        GallerySpecimen(id: "reservoir", tier: .a) {
+            ReservoirSpecimen()
+        },
+        GallerySpecimen(id: "card", tier: .a) {
+            CardSpecimen()
         }
     ]
 }
