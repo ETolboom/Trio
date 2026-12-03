@@ -90,6 +90,12 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "composite-placement-guide", tier: .a) {
             PlacementGuideSpecimen()
+        },
+        GallerySpecimen(id: "composite-login", tier: .b) {
+            AccountLoginCompositeSpecimen()
+        },
+        GallerySpecimen(id: "composite-account-section", tier: .a) {
+            AccountSectionCompositeSpecimen()
         }
     ]
 }

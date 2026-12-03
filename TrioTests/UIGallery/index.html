@@ -49,7 +49,7 @@ ul.sources li { margin: 2px 0; }
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">23 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
+<p class="lede">25 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -77,6 +77,8 @@ ul.sources li { margin: 2px 0; }
 <tr><td>21</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td><code>guidanceColors</code>, <code>insulinTintColor</code></td><td>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 <tr><td>22</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>appName</code></td><td>low - the pieces are buttons and text; the kit keeps the copy and the artwork</td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 <tr><td>23</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>appName</code></td><td>low - own primary button replaces ActionButtonStyle; the step data stays with the kit</td><td data-diffing="verdict-summary-composite-placement-guide"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>24</td><td><a href="#c-composite-login"><code>composite-login</code></a></td><td><span class="tier tier-b">B</span></td><td>Login screen (form, account options, error region, submit)</td><td>2</td><td><code>ActionButtonStyle</code>, <code>ActivityIndicator</code>, <code>appName</code></td><td>low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator</td><td data-diffing="verdict-summary-composite-login"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>25</td><td><a href="#c-composite-account-section"><code>composite-account-section</code></a></td><td><span class="tier tier-a">A</span></td><td>Account section (identity, session, lockout, sharing, sign out)</td><td>3</td><td><code>guidanceColors</code></td><td>low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol</td><td data-diffing="verdict-summary-composite-account-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 </tbody>
 </table>
 <section class="candidate" id="c-lifecycle-bar" data-diffing="lifecycle-bar">
@@ -1023,6 +1025,87 @@ ul.sources li { margin: 2px 0; }
 <dl>
 <dt>Variant</dt>
 <dd>G7 G7ApplyStepCard</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-login" data-diffing="composite-login">
+<h2><code>composite-login</code> - Login screen (form, account options, error region, submit) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 2</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift</code> (body)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift</code> (body)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-login.light.png" alt="composite-login in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-login.dark.png" alt="composite-login in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The login screen around the reviewed account-login form: a header mark, the credential fields, the account options and their consequence, the inline failure region, the submit with a busy spinner and the skip or cancel. Syai scrolls cards above a pinned button; G7 uses a grouped list with a region picker and puts the error in the form section&#x27;s footer.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.</dd>
+<dt>Port cost</dt>
+<dd>low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:94</code></td><td>1</td></tr>
+<tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:89</code></td><td>1</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift:22</code>, <code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift:39</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-login">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai SyaiLoginView</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-account-section" data-diffing="composite-account-section">
+<h2><code>composite-account-section</code> - Account section (identity, session, lockout, sharing, sign out) <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift</code> (body)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift</code> (shareSection)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView.swift</code> (accountSection)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-account-section.light.png" alt="composite-account-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-account-section.dark.png" alt="composite-account-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The post-login account surface: identity and session rows, a lockout notice with its re-auth action, the data-sharing or upload rows and their footer, and a destructive sign out. Syai renders it as a whole screen, G7 as one section of its settings list, and Syai also as a collapsed entry row.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.</dd>
+<dt>Port cost</dt>
+<dd>low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift:17</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift:92</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift:126</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-account-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai SyaiAccountView</dd>
 <dt>Review note</dt>
 <dd><span class="muted">no note</span></dd>
 </dl>

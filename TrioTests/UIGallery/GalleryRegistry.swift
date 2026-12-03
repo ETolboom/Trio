@@ -780,6 +780,68 @@ enum GalleryRegistry {
             ],
             kind: "composite",
             area: "onboarding"
+        ),
+        GalleryCandidate(
+            id: "composite-login",
+            title: "Login screen (form, account options, error region, submit)",
+            tier: .b,
+            whatItIs: "The login screen around the reviewed account-login form: a header mark, the credential fields, the account options and their consequence, the inline failure region, the submit with a busy spinner and the skip or cancel. Syai scrolls cards above a pinned button; G7 uses a grouped list with a region picker and puts the error in the form section's footer.",
+            apiSketch: "DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default",
+            kitSpecific: "The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.",
+            portCost: "low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai SyaiLoginView",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift",
+                    symbol: "body"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "ActionButtonStyle", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "account"
+        ),
+        GalleryCandidate(
+            id: "composite-account-section",
+            title: "Account section (identity, session, lockout, sharing, sign out)",
+            tier: .a,
+            whatItIs: "The post-login account surface: identity and session rows, a lockout notice with its re-auth action, the data-sharing or upload rows and their footer, and a destructive sign out. Syai renders it as a whole screen, G7 as one section of its settings list, and Syai also as a collapsed entry row.",
+            apiSketch: "DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default",
+            kitSpecific: "The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.",
+            portCost: "low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai SyaiAccountView",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiAccountView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift",
+                    symbol: "shareSection"
+                ),
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView.swift",
+                    symbol: "accountSection"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "account"
         )
     ]
 
