@@ -134,6 +134,10 @@ def parse_registry(path: Path) -> list[dict]:
                 "kind": _optional_field(block, "kind", "component"),
                 "area": _optional_field(block, "area", ""),
                 "pieces": _optional_field(block, "pieces", ""),
+                # Snapshot tiering: declared per candidate, never inferred.
+                "comparison_tier": _optional_field(block, "comparisonTier", "strict"),
+                "comparison_tier_reason": _optional_field(block, "comparisonTierReason", ""),
+                "gate": _optional_field(block, "gate", ""),
                 "sources": [
                     {"path": p, "symbol": s} for p, s in SOURCE_RE.findall(block)
                 ],

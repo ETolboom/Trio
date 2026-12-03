@@ -292,7 +292,8 @@ def render(candidates: list[dict], root: Path) -> str:
     out.append("<table>")
     out.append(
         "<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th>"
-        "<th>sources</th><th>composite</th><th>verdict</th></tr></thead>"
+        "<th>sources</th><th>composite</th><th>snapshot tier</th><th>verdict</th></tr></thead>"
+
     )
     out.append("<tbody>")
     for index, candidate in enumerate(composites, start=1):
@@ -305,6 +306,7 @@ def render(candidates: list[dict], root: Path) -> str:
             f"<td>{esc(candidate['title'])}</td>"
             f"<td>{len(candidate['sources'])}</td>"
             f"<td>{composite_label(candidate)}</td>"
+            f"<td>{esc(candidate['comparison_tier'])}</td>"
             f'<td data-diffing="verdict-summary-{esc(candidate["id"])}">'
             f"{verdict_tag(candidate['verdict'])}</td>"
             "</tr>"
@@ -366,6 +368,14 @@ def render(candidates: list[dict], root: Path) -> str:
         out.append(f"<dd>{esc(candidate['kit_specific'])}</dd>")
         out.append("<dt>Port cost</dt>")
         out.append(f"<dd>{esc(candidate['port_cost'])}</dd>")
+        out.append("<dt>Snapshot tier</dt>")
+        out.append(f"<dd>{esc(candidate['comparison_tier'])}</dd>")
+        if candidate["gate"]:
+            out.append("<dt>Gate</dt>")
+            out.append(f"<dd>{esc(candidate['gate'])}</dd>")
+        if candidate["comparison_tier_reason"]:
+            out.append("<dt>Tier reason</dt>")
+            out.append(f"<dd>{esc(candidate['comparison_tier_reason'])}</dd>")
         out.append("</dl>")
 
         out.append(f'<div class="verdict" data-diffing="verdict-{esc(cid)}">')

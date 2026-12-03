@@ -780,16 +780,16 @@ section.composite { border-top-style: dashed; }
 <h2 id="composites">Composite candidates</h2>
 <p class="lede">8 Phase 2a compositions, registered beside the reviewed components and outside the 15-component contract. The survey record is <code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its verdict and the composite it builds or merges into, its pieces in order, its source evidence, the API sketch with a required device image and a required fallback image, and its light and dark render.</p>
 <table>
-<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th><th>sources</th><th>composite</th><th>verdict</th></tr></thead>
+<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th><th>sources</th><th>composite</th><th>snapshot tier</th><th>verdict</th></tr></thead>
 <tbody>
-<tr><td>1</td><td><a href="#c-composite-device-status-section"><code>composite-device-status-section</code></a></td><td><span class="area">status</span></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td><code>DeviceStatusSection</code></td><td data-diffing="verdict-summary-composite-device-status-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>2</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td><code>PumpManageSection</code></td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>3</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td>merges into <code>PumpManageSection</code></td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="verdict-tag verdict-merge">merge</span></td></tr>
-<tr><td>4</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td>merges into <code>PumpManageSection</code></td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="verdict-tag verdict-merge">merge</span></td></tr>
-<tr><td>5</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td><code>OnboardingWelcome</code></td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>6</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td><code>PlacementGuide</code></td><td data-diffing="verdict-summary-composite-placement-guide"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>7</td><td><a href="#c-composite-login"><code>composite-login</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-b">B</span></td><td>Login screen (form, account options, error region, submit)</td><td>2</td><td><code>LoginScreen</code></td><td data-diffing="verdict-summary-composite-login"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
-<tr><td>8</td><td><a href="#c-composite-account-section"><code>composite-account-section</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-a">A</span></td><td>Account section (identity, session, lockout, sharing, sign out)</td><td>3</td><td><code>AccountSection</code></td><td data-diffing="verdict-summary-composite-account-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>1</td><td><a href="#c-composite-device-status-section"><code>composite-device-status-section</code></a></td><td><span class="area">status</span></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td><code>DeviceStatusSection</code></td><td>strict</td><td data-diffing="verdict-summary-composite-device-status-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>2</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td><code>PumpManageSection</code></td><td>strict</td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>3</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td>merges into <code>PumpManageSection</code></td><td>strict</td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="verdict-tag verdict-merge">merge</span></td></tr>
+<tr><td>4</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td>merges into <code>PumpManageSection</code></td><td>strict</td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="verdict-tag verdict-merge">merge</span></td></tr>
+<tr><td>5</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td><code>OnboardingWelcome</code></td><td>artwork</td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>6</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td><code>PlacementGuide</code></td><td>artwork</td><td data-diffing="verdict-summary-composite-placement-guide"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>7</td><td><a href="#c-composite-login"><code>composite-login</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-b">B</span></td><td>Login screen (form, account options, error region, submit)</td><td>2</td><td><code>LoginScreen</code></td><td>strict</td><td data-diffing="verdict-summary-composite-login"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>8</td><td><a href="#c-composite-account-section"><code>composite-account-section</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-a">A</span></td><td>Account section (identity, session, lockout, sharing, sign out)</td><td>3</td><td><code>AccountSection</code></td><td>strict</td><td data-diffing="verdict-summary-composite-account-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
 </tbody>
 </table>
 <section class="candidate composite" id="c-composite-device-status-section" data-diffing="composite-device-status-section">
@@ -824,6 +824,8 @@ section.composite { border-top-style: dashed; }
 <dd>Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol</dd>
+<dt>Snapshot tier</dt>
+<dd>strict</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-device-status-section">
 <h3>Verdict</h3>
@@ -866,6 +868,8 @@ section.composite { border-top-style: dashed; }
 <dd>The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol</dd>
+<dt>Snapshot tier</dt>
+<dd>strict</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-pump-manage-section">
 <h3>Verdict</h3>
@@ -907,6 +911,8 @@ section.composite { border-top-style: dashed; }
 <dd>The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol</dd>
+<dt>Snapshot tier</dt>
+<dd>strict</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-omnipod-manage-section">
 <h3>Verdict</h3>
@@ -948,6 +954,8 @@ section.composite { border-top-style: dashed; }
 <dd>The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</dd>
+<dt>Snapshot tier</dt>
+<dd>strict</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-medtrum-manage-section">
 <h3>Verdict</h3>
@@ -991,6 +999,12 @@ section.composite { border-top-style: dashed; }
 <dd>The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.</dd>
 <dt>Port cost</dt>
 <dd>low - the pieces are buttons and text; the kit keeps the copy and the artwork</dd>
+<dt>Snapshot tier</dt>
+<dd>artwork</dd>
+<dt>Gate</dt>
+<dd>evidence-only</dd>
+<dt>Tier reason</dt>
+<dd>renders LibreLoop&#x27;s compiled ApplySensorStep illustrations, whose actool output varies per compile (66 px, delta 31 measured across two derived-data paths)</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-onboarding-welcome">
 <h3>Verdict</h3>
@@ -1035,6 +1049,12 @@ section.composite { border-top-style: dashed; }
 <dd>Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.</dd>
 <dt>Port cost</dt>
 <dd>low - own primary button replaces ActionButtonStyle; the step data stays with the kit</dd>
+<dt>Snapshot tier</dt>
+<dd>artwork</dd>
+<dt>Gate</dt>
+<dd>evidence-only</dd>
+<dt>Tier reason</dt>
+<dd>renders LibreLoop&#x27;s compiled HelpStepCard illustration and G7&#x27;s step figure, whose actool output varies per compile (66 px, delta 31 measured across two derived-data paths)</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-placement-guide">
 <h3>Verdict</h3>
@@ -1077,6 +1097,8 @@ section.composite { border-top-style: dashed; }
 <dd>The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.</dd>
 <dt>Port cost</dt>
 <dd>low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator</dd>
+<dt>Snapshot tier</dt>
+<dd>strict</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-login">
 <h3>Verdict</h3>
@@ -1119,6 +1141,8 @@ section.composite { border-top-style: dashed; }
 <dd>The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.</dd>
 <dt>Port cost</dt>
 <dd>low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol</dd>
+<dt>Snapshot tier</dt>
+<dd>strict</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-account-section">
 <h3>Verdict</h3>

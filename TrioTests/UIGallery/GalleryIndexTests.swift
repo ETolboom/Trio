@@ -54,11 +54,30 @@ import XCTest
         }
     }
 
-    /// The pixel tolerance is not a rubber stamp. Paint a 20x20 block into a
-    /// copy of a reference, keep the copy in the temp directory (never in the
-    /// repo), and assert the comparison reports a failure with a pixel count
-    /// and a maximum channel delta.
-    func testToleranceIsNotARubberStamp() throws {
+    /// The pixel tiers are not a rubber stamp and have not collapsed into one.
+    /// The measured artwork drift (66 px, max delta 31) must still fail strict
+    /// and pass artwork; a painted 20x20 block must fail both. The mutated copy
+    /// lives in the temp directory, never in the repo.
+    func testToleranceTiersHaveNotCollapsed() throws {
+        let measured = GallerySnapshot.PixelComparison(
+            pixelCount: 4_642_116,
+            differingPixels: 66,
+            maxChannelDelta: 31
+        )
+        XCTAssertFalse(
+            measured.isWithinTolerance(for: .strict),
+            "strict must reject the measured 66 px / delta 31 artwork drift"
+        )
+        XCTAssertTrue(
+            measured.isWithinTolerance(for: .artwork),
+            "artwork must accept the measured 66 px / delta 31 drift"
+        )
+        let strictMessage = GallerySnapshot.failureMessage(for: measured, tier: .strict)
+        XCTAssertTrue(strictMessage.contains("strict tier"), strictMessage)
+        XCTAssertTrue(strictMessage.contains("66 of"), strictMessage)
+        XCTAssertTrue(strictMessage.contains("maximum channel delta 31"), strictMessage)
+        XCTAssertTrue(strictMessage.contains("4 levels"), strictMessage)
+
         let referenceURL = URL(fileURLWithPath: "\(#filePath)")
             .deletingLastPathComponent()
             .appendingPathComponent("__Snapshots__/composite-placement-guide.light.png")
@@ -84,17 +103,44 @@ import XCTest
         XCTAssertGreaterThan(comparison.differingPixels, 0)
         XCTAssertGreaterThan(
             comparison.maxChannelDelta,
-            GallerySnapshot.toleranceMaxChannelDelta,
-            "a 20x20 painted block must exceed the channel tolerance"
+            GallerySnapshot.Tier.artwork.maxChannelDelta,
+            "a 20x20 painted block must exceed even the artwork channel tolerance"
         )
-        XCTAssertFalse(comparison.isWithinTolerance, "a 20x20 painted block passed the tolerance")
+        XCTAssertFalse(comparison.isWithinTolerance(for: .strict), "the block passed strict")
+        XCTAssertFalse(comparison.isWithinTolerance(for: .artwork), "the block passed artwork")
 
-        let message = try XCTUnwrap(
-            GallerySnapshot.failureMessage(reference: reference, new: mutated),
-            "the tolerance accepted a 20x20 painted block"
+        let artworkMessage = try XCTUnwrap(
+            GallerySnapshot.failureMessage(reference: reference, new: mutated, tier: .artwork),
+            "the artwork tier accepted a 20x20 painted block"
         )
-        print("tolerance proof:", message)
-        XCTAssertTrue(message.contains("\(comparison.differingPixels) of"), message)
-        XCTAssertTrue(message.contains("maximum channel delta \(comparison.maxChannelDelta)"), message)
+        print("tolerance proof:", artworkMessage)
+        XCTAssertTrue(artworkMessage.contains("artwork tier"), artworkMessage)
+        XCTAssertTrue(artworkMessage.contains("\(comparison.differingPixels) of"), artworkMessage)
+        XCTAssertTrue(
+            artworkMessage.contains("maximum channel delta \(comparison.maxChannelDelta)"),
+            artworkMessage
+        )
+    }
+
+    /// The artwork tier is declared per candidate in the registry with a reason,
+    /// and an artwork specimen is evidence-only so it cannot gate a port.
+    func testArtworkTierIsDeclaredAndEvidenceOnly() {
+        for candidate in GalleryRegistry.composites where candidate.comparisonTier == "artwork" {
+            XCTAssertEqual(
+                candidate.gate,
+                "evidence-only",
+                "\(candidate.id) is artwork but not evidence-only"
+            )
+            XCTAssertFalse(
+                candidate.comparisonTierReason.isEmpty,
+                "\(candidate.id) is artwork but has no reason"
+            )
+        }
+        for candidate in GalleryRegistry.candidates where candidate.comparisonTier == "strict" {
+            XCTAssertTrue(
+                candidate.gate.isEmpty,
+                "\(candidate.id) is strict but marked \(candidate.gate)"
+            )
+        }
     }
 }

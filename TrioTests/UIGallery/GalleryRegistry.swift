@@ -65,6 +65,17 @@ struct GalleryCandidate: Identifiable {
     /// The pieces a composite assembles, in order, separated by a pipe. Empty
     /// for a component; the gallery index renders them as an ordered list.
     var pieces: String = ""
+    /// The snapshot comparison tier: `strict` for a specimen that renders only
+    /// TesseraUI's own primitives, `artwork` for one whose subject is a kit's
+    /// compiled artwork, whose actool output varies per compile. Declared here,
+    /// with a reason, never inferred from an id or a filename. GallerySnapshot
+    /// reads it through `GalleryRegistry.candidate(id)`.
+    var comparisonTier: String = "strict"
+    /// Why this candidate is on the artwork tier. Empty for strict.
+    var comparisonTierReason: String = ""
+    /// `evidence-only` for a specimen that must not gate a port; empty for one
+    /// that does. Every artwork specimen is evidence-only.
+    var gate: String = ""
 }
 
 /// The Phase 1 UI inventory: the 16 approved candidates, as data.
@@ -751,6 +762,9 @@ enum GalleryRegistry {
             kind: "composite",
             area: "onboarding",
             pieces: "device hero image|title and explanation|notice|placement-guide affordance|primary continue",
+            comparisonTier: "artwork",
+            comparisonTierReason: "renders LibreLoop's compiled ApplySensorStep illustrations, whose actool output varies per compile (66 px, delta 31 measured across two derived-data paths)",
+            gate: "evidence-only",
         ),
         GalleryCandidate(
             id: "composite-placement-guide",
@@ -789,6 +803,9 @@ enum GalleryRegistry {
             kind: "composite",
             area: "onboarding",
             pieces: "step figure|section label|step title|body|note callout|page indicator and done",
+            comparisonTier: "artwork",
+            comparisonTierReason: "renders LibreLoop's compiled HelpStepCard illustration and G7's step figure, whose actool output varies per compile (66 px, delta 31 measured across two derived-data paths)",
+            gate: "evidence-only",
         ),
         GalleryCandidate(
             id: "composite-login",
