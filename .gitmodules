@@ -60,7 +60,7 @@
 	branch = trio-next-dev
 [submodule "SyaiKit"]
 	path = SyaiKit
-	url = https://github.com/nightscout/SyaiKit
+	url = https://github.com/ETolboom/SyaiKit
 	branch = trio-next-dev
 [submodule "TesseraUI"]
 	path = TesseraUI
