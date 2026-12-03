@@ -61,7 +61,7 @@
 [submodule "SyaiKit"]
 	path = SyaiKit
 	url = https://github.com/ETolboom/SyaiKit
-	branch = trio-next-dev
+	branch = feat/tessera-ui
 [submodule "TesseraUI"]
 	path = TesseraUI
 	url = git@github.com:ETolboom/TesseraUI.git
