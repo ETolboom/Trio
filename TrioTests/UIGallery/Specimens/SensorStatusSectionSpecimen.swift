@@ -5,7 +5,7 @@ import SwiftUI
 @testable import G7SensorKitUI
 @testable import SyaiKitUI
 
-/// GALLERY: composite-sensor-status-section
+/// GALLERY: composite-device-status-section
 ///
 /// Source: `SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift`
 /// (statusSection, sensorLifecycleRow, sensorStatusRow, officialAppConnectedRow,

@@ -73,7 +73,7 @@ extension GalleryRegistry {
         GallerySpecimen(id: "calibration-flow", tier: .b) {
             CalibrationFlowSpecimen()
         },
-        GallerySpecimen(id: "composite-sensor-status-section", tier: .b) {
+        GallerySpecimen(id: "composite-device-status-section", tier: .b) {
             SensorStatusSectionSpecimen()
         },
         GallerySpecimen(id: "composite-pump-manage-section", tier: .b) {

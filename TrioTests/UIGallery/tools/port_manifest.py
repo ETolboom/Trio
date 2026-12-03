@@ -133,6 +133,7 @@ def parse_registry(path: Path) -> list[dict]:
                 # carry no area, so the 17 reviewed entries stay as written.
                 "kind": _optional_field(block, "kind", "component"),
                 "area": _optional_field(block, "area", ""),
+                "pieces": _optional_field(block, "pieces", ""),
                 "sources": [
                     {"path": p, "symbol": s} for p, s in SOURCE_RE.findall(block)
                 ],

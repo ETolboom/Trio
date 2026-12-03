@@ -63,6 +63,10 @@ VOCABULARY = ("adopt", "adopt-with-changes", "keep-local", "merge", "split", "dr
 # normal verdict later, but it never joins the Phase 1 contract.
 PENDING = "pending"
 
+# The areas a composite can belong to. `other` exists so a real candidate that
+# fits none of the four is recorded honestly rather than forced.
+COMPOSITE_AREAS = ("status", "manage", "onboarding", "account", "other")
+
 # A split names its two components as "First + Second".
 SPLIT_SEPARATOR = " + "
 
@@ -161,6 +165,18 @@ def validate(candidates: list[dict]) -> list[dict]:
             raise VerdictError(
                 f"composite {candidate['id']} has unknown verdict {verdict!r}; "
                 f"expected {PENDING} or one of {', '.join(VOCABULARY)}"
+            )
+        area = candidate["area"].strip()
+        if area not in COMPOSITE_AREAS:
+            raise VerdictError(
+                f"composite {candidate['id']} has area {area!r}; "
+                f"expected one of {', '.join(COMPOSITE_AREAS)}"
+            )
+        proposed = candidate["proposed_name"].strip()
+        if proposed in EXPECTED_COMPONENTS:
+            raise VerdictError(
+                f"composite {candidate['id']} proposes {proposed!r}, which is a Phase 1 "
+                "component; composites are outside the 15"
             )
 
     for candidate in components:

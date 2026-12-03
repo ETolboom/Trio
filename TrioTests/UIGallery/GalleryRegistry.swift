@@ -62,6 +62,9 @@ struct GalleryCandidate: Identifiable {
     /// The Phase 2a area a composite belongs to: status, manage, onboarding or
     /// account. Empty for a component.
     var area: String = ""
+    /// The pieces a composite assembles, in order, separated by a pipe. Empty
+    /// for a component; the gallery index renders them as an ordered list.
+    var pieces: String = ""
 }
 
 /// The Phase 1 UI inventory: the 16 approved candidates, as data.
@@ -560,7 +563,7 @@ enum GalleryRegistry {
             loopKitSymbols: []
         ),
         GalleryCandidate(
-            id: "composite-sensor-status-section",
+            id: "composite-device-status-section",
             title: "Sensor status section (hero, lifecycle, status, notices, end action)",
             tier: .b,
             whatItIs: "One settings section that places a device hero image, the lifecycle countdown, the status row, conditional notices and a destructive end action; Syai statusSection is the shape, with G7 sensorCard plus sensorSection, Omnipod pod status with reservoir and Medtrum patchLifecycle as the equivalents.",
@@ -597,7 +600,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "status"
+            area: "status",
+            pieces: "device hero image|lifecycle line|status row|notice rows|destructive end action",
         ),
         GalleryCandidate(
             id: "composite-pump-manage-section",
@@ -635,7 +639,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "manage"
+            area: "manage",
+            pieces: "pump image and delivery/reservoir summary|action card grid with the temp basal affordance|sync rows|configuration rows",
         ),
         GalleryCandidate(
             id: "composite-omnipod-manage-section",
@@ -672,7 +677,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "manage"
+            area: "manage",
+            pieces: "Pod image and delivery/reservoir summary|action rows with the temp basal affordance|configuration rows",
         ),
         GalleryCandidate(
             id: "composite-medtrum-manage-section",
@@ -705,7 +711,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "manage"
+            area: "manage",
+            pieces: "pump image and patch lifecycle|delivery/reservoir summary|action, sync and status rows|configuration rows",
         ),
         GalleryCandidate(
             id: "composite-onboarding-welcome",
@@ -742,7 +749,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "onboarding"
+            area: "onboarding",
+            pieces: "device hero image|title and explanation|notice|placement-guide affordance|primary continue",
         ),
         GalleryCandidate(
             id: "composite-placement-guide",
@@ -779,7 +787,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "onboarding"
+            area: "onboarding",
+            pieces: "step figure|section label|step title|body|note callout|page indicator and done",
         ),
         GalleryCandidate(
             id: "composite-login",
@@ -809,7 +818,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "appName", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "account"
+            area: "account",
+            pieces: "header mark|credential form|account options|inline error region|submit with spinner|skip or cancel",
         ),
         GalleryCandidate(
             id: "composite-account-section",
@@ -841,7 +851,8 @@ enum GalleryRegistry {
                 GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
             ],
             kind: "composite",
-            area: "account"
+            area: "account",
+            pieces: "identity rows|session state|lockout notice|sharing rows|sign out",
         )
     ]
 

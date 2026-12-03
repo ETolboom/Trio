@@ -467,6 +467,27 @@ Coverage: 17 candidates, 42 cited source paths (all present), 44 LoopKit/LoopKit
 
 <!-- END PORT MANIFEST -->
 
+## Composite candidates
+
+Phase 2a is a separate review batch: screens and sections a kit assembles from
+several pieces and every other kit rebuilds by hand. The survey that chose them,
+the pieces in order, the source evidence and the required-artwork contract are
+in [`COMPOSITES.md`](COMPOSITES.md). The registry holds them beside the
+components with `kind: "composite"`, an `area`, and verdict `pending`; they are
+not part of the 15-component contract above.
+
+| area | ids |
+|---|---|
+| status | `composite-device-status-section` |
+| manage | `composite-pump-manage-section`, `composite-omnipod-manage-section`, `composite-medtrum-manage-section` |
+| onboarding | `composite-onboarding-welcome`, `composite-placement-guide` |
+| account | `composite-login`, `composite-account-section` |
+
+Their renders are in the gallery index's Composites section, after the reviewed
+candidates. Every composite takes a required device image and a required fallback
+image, neither optional and neither with a default, so a kit that forgets one
+fails to compile.
+
 ## Appendix: mechanical, no design decision
 
 These are duplicates, but they are plumbing, not review candidates: there is no

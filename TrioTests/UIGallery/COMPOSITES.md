@@ -55,7 +55,7 @@ narrow: the kit keeps its copy, colours and thresholds, and passes them in.
 
 | area | candidates | ids |
 |---|---|---|
-| status | 1 | `composite-sensor-status-section` |
+| status | 1 | `composite-device-status-section` |
 | manage | 1 (registered as 3 kit shapes) | `composite-pump-manage-section` (DanaKit), `composite-omnipod-manage-section`, `composite-medtrum-manage-section` |
 | onboarding | 2 | `composite-onboarding-welcome`, `composite-placement-guide` |
 | account | 2 | `composite-login`, `composite-account-section` |
@@ -75,7 +75,7 @@ candidate in the survey and three entries in the registry, by design.
 
 | id | area | title | kits with evidence |
 |---|---|---|---|
-| `composite-sensor-status-section` | status | Device status section | SyaiKit, G7SensorKit, AccuChekKit, OmnipodKit, MedtrumKit |
+| `composite-device-status-section` | status | Device status section | SyaiKit, G7SensorKit, AccuChekKit, OmnipodKit, MedtrumKit |
 | `composite-pump-manage-section` | manage | Pump management section | DanaKit, OmnipodKit, MedtrumKit |
 | `composite-onboarding-welcome` | onboarding | Onboarding welcome | SyaiKit, AccuChekKit, G7SensorKit, LibreLoop, MedtrumKit |
 | `composite-placement-guide` | onboarding | Placement and apply guide | G7SensorKit, LibreLoop, SyaiKit, AccuChekKit, MedtrumKit |
@@ -84,7 +84,7 @@ candidate in the survey and three entries in the registry, by design.
 
 ---
 
-### composite-sensor-status-section
+### composite-device-status-section
 
 - **title:** Device status section (hero, lifecycle, status, notices)
 - area: status
@@ -138,7 +138,7 @@ candidate in the survey and three entries in the registry, by design.
 - **Stays kit-specific:** colour thresholds, the warmup/expiry copy, the
   remaining-time formatting (G7's two-unit "9 days 3 hr" vs Syai's 28pt
   day/hour numbers), the image height, and which notices a kit can raise.
-- **Rendered by:** `status-area`; snapshots `composite-sensor-status-section.light.png`
+- **Rendered by:** `status-area`; snapshots `composite-device-status-section.light.png`
   and `.dark.png`.
 
 ---
@@ -442,7 +442,7 @@ Recorded so the boundary is visible, not so these are removed from Phase 1.
 Ids are review keys: do not rename them, and snapshot names are
 `__Snapshots__/<id>.light.png` / `.dark.png`.
 
-- `status-area`: `composite-sensor-status-section`
+- `status-area`: `composite-device-status-section`
 - `manage-area`: `composite-pump-manage-section` (DanaKit),
   `composite-omnipod-manage-section`, `composite-medtrum-manage-section`
 - `onboarding-area`: `composite-onboarding-welcome`, `composite-placement-guide`
