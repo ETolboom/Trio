@@ -373,6 +373,18 @@ def build_block(
         "a change per setting and buys nothing."
     )
     lines.append("")
+    artwork = [c for c in composites if c.get("comparison_tier") == "artwork"]
+    lines.append(
+        "Comparison tiers: the Phase 2c port gate is the strict tier (4 levels and "
+        "0.05% of pixels) over TesseraUI's own renders. The artwork tier (40 levels "
+        "and 0.1%) applies only to specimens whose subject is a kit's compiled "
+        "artwork - "
+        + (", ".join(f"`{c['id']}`" for c in artwork) or "none")
+        + ", marked evidence-only in the registry - because actool output varies "
+        "per compile. A green artwork specimen means the arrangement is unchanged, "
+        "not that no pixel moved."
+    )
+    lines.append("")
     lines.append("| # | composite | from | verdict | variant | the human's note |")
     lines.append("|---|---|---|---|---|---|")
     lines.extend(_contract_rows(derived_composites, with_notes=True))

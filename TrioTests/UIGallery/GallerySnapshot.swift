@@ -23,13 +23,21 @@ import XCTest
 /// passes when
 ///
 ///   * the PNG bytes are identical (the fast path), or
-///   * both PNGs decode to 8-bit sRGB bitmaps of the same size, no channel of
-///     any pixel differs by more than 4 levels, and at most 0.05% of pixels
-///     differ at all.
+///   * both PNGs decode to 8-bit sRGB bitmaps of the same size and the
+///     comparison is within the candidate's declared tier.
 ///
-/// A green run therefore means no visible change. A failure reports the
-/// differing pixel count, the percentage and the maximum channel delta, so a
-/// real regression is diagnosable rather than a byte offset.
+/// There are two tiers. `strict` allows 4 levels of channel difference and
+/// 0.05% of pixels; it is the Phase 2c port gate and applies to everything that
+/// renders only TesseraUI's own primitives. `artwork` allows 40 levels and 0.1%
+/// and applies ONLY to specimens whose subject is a kit's compiled artwork,
+/// declared per candidate in `GalleryRegistry` with a reason: `actool` output
+/// varies per compile, so no reference recorded from one compile can be pinned
+/// against another. An artwork specimen is evidence-only and never gates a
+/// port; green means the arrangement is unchanged, not that no pixel moved.
+///
+/// A failure names the tier it applied and reports the differing pixel count,
+/// the percentage and the maximum channel delta, so a real regression is
+/// diagnosable rather than a byte offset.
 ///
 /// Snapshot mismatches are reported through XCTest assertions, which is why the
 /// gallery tests are `XCTestCase` and not Swift Testing (Swift Testing swallows
@@ -139,17 +147,47 @@ import XCTest
 
     // MARK: Tolerance
 
-    /// The most any single channel of a pixel may differ, in 8-bit levels.
-    /// Antialiasing and colour-profile rounding move a handful of edge pixels
-    /// by a level or two; a visible change moves them much further.
-    static let toleranceMaxChannelDelta = 4
+    /// The two comparison tiers. A tier is declared per candidate in
+    /// `GalleryRegistry` with a reason; it is never inferred from an id or a
+    /// filename.
+    ///
+    /// `strict` is the Phase 2c port gate: 4 levels and 0.05% of pixels.
+    /// Everything that renders only TesseraUI's own primitives is strict.
+    ///
+    /// `artwork` is for a specimen whose subject is a kit's compiled artwork.
+    /// `actool` output varies per compile, so the same view from the same
+    /// source can move ~66 pixels by up to 31 levels in a 145x270 box on an
+    /// illustration edge (measured across two derived-data paths). The wider
+    /// budget contains that pipeline variance without letting an arrangement
+    /// change through; an artwork specimen is evidence-only and never gates a
+    /// port.
+    enum Tier: String, CaseIterable {
+        case strict
+        case artwork
 
-    /// The most pixels that may differ at all, as a fraction of the image.
-    /// 0.05% of a 786 x 5906 render is about 2300 pixels: enough for an
-    /// antialiased edge, far too few for a moved control or changed text.
-    static let toleranceMaxDifferingFraction = 0.0005
+        /// The most any single channel of a pixel may differ, in 8-bit levels.
+        /// Antialiasing and colour-profile rounding move a handful of edge
+        /// pixels by a level or two; a visible change moves them much further.
+        var maxChannelDelta: Int {
+            switch self {
+            case .strict: return 4
+            case .artwork: return 40
+            }
+        }
 
-    /// What a pixel comparison found, and whether it is within tolerance.
+        /// The most pixels that may differ at all, as a fraction of the image.
+        /// Strict's 0.05% of a 786 x 5906 render is about 2300 pixels: enough
+        /// for an antialiased edge, far too few for a moved control. Artwork's
+        /// 0.1% is about 4600 pixels, still far below an arrangement change.
+        var maxDifferingFraction: Double {
+            switch self {
+            case .strict: return 0.0005
+            case .artwork: return 0.001
+            }
+        }
+    }
+
+    /// What a pixel comparison found, and whether it is within a tier.
     struct PixelComparison {
         let pixelCount: Int
         let differingPixels: Int
@@ -159,9 +197,9 @@ import XCTest
             pixelCount == 0 ? 0 : Double(differingPixels) / Double(pixelCount)
         }
 
-        var isWithinTolerance: Bool {
-            maxChannelDelta <= GallerySnapshot.toleranceMaxChannelDelta
-                && differingFraction <= GallerySnapshot.toleranceMaxDifferingFraction
+        func isWithinTolerance(for tier: Tier) -> Bool {
+            maxChannelDelta <= tier.maxChannelDelta
+                && differingFraction <= tier.maxDifferingFraction
         }
     }
 
@@ -256,37 +294,47 @@ import XCTest
         )
     }
 
-    /// The failure text: the differing pixel count, the percentage and the
-    /// maximum channel delta, next to the tolerance that was allowed.
-    static func failureMessage(for comparison: PixelComparison) -> String {
+    /// The failure text: the tier that was applied, the differing pixel count,
+    /// the percentage and the maximum channel delta, next to the tier's budget.
+    static func failureMessage(for comparison: PixelComparison, tier: Tier) -> String {
         String(
-            format: "Snapshot differs: %d of %d pixels (%.4f%%) differ, "
-                + "maximum channel delta %d; tolerance is %d levels and %.2f%% of pixels.",
+            format: "Snapshot differs on the %@ tier: %d of %d pixels (%.4f%%) differ, "
+                + "maximum channel delta %d; the %@ tier allows %d levels and %.2f%% of pixels.",
+            tier.rawValue,
             comparison.differingPixels,
             comparison.pixelCount,
             comparison.differingFraction * 100,
             comparison.maxChannelDelta,
-            toleranceMaxChannelDelta,
-            toleranceMaxDifferingFraction * 100
+            tier.rawValue,
+            tier.maxChannelDelta,
+            tier.maxDifferingFraction * 100
         )
     }
 
-    /// `nil` when the two PNGs are identical or within tolerance, otherwise the
+    /// `nil` when the two PNGs are identical or within `tier`, otherwise the
     /// failure text. This is the comparison the tests and the diffing both use.
-    static func failureMessage(reference: Data, new: Data) -> String? {
+    static func failureMessage(reference: Data, new: Data, tier: Tier) -> String? {
         if reference == new { return nil }
         do {
             let comparison = try compare(reference, new)
-            return comparison.isWithinTolerance ? nil : failureMessage(for: comparison)
+            return comparison.isWithinTolerance(for: tier)
+                ? nil
+                : failureMessage(for: comparison, tier: tier)
         } catch {
-            return "Snapshot comparison failed: \(error)"
+            return "Snapshot comparison failed on the \(tier.rawValue) tier: \(error)"
         }
     }
 
     /// The `SnapshotTesting` failure payload: the message plus the reference and
     /// the new render, so a failure can be inspected without hunting for files.
-    private static func evaluation(_ reference: Data, _ new: Data) -> (String, [DiffAttachment])? {
-        guard let message = failureMessage(reference: reference, new: new) else { return nil }
+    private static func evaluation(
+        _ reference: Data,
+        _ new: Data,
+        tier: Tier
+    ) -> (String, [DiffAttachment])? {
+        guard let message = failureMessage(reference: reference, new: new, tier: tier) else {
+            return nil
+        }
         return (
             message,
             [
@@ -297,20 +345,23 @@ import XCTest
     }
 
     /// Byte equality is the fast path; anything else is decoded and compared as
-    /// pixels. The diffing works on `Data`, so the reference bytes are the ones
-    /// on disk, not a re-encoded copy.
-    private static let tolerantPNGDiffing = Diffing<Data>.diff(
-        toData: { $0 },
-        fromData: { $0 },
-        diffV2: { reference, new in
-            if reference == new { return nil }
-            return evaluation(reference, new)
-        }
-    )
+    /// pixels under the candidate's declared tier. The diffing works on `Data`,
+    /// so the reference bytes are the ones on disk, not a re-encoded copy.
+    private static func pngDiffing(for tier: Tier) -> Diffing<Data> {
+        Diffing<Data>.diff(
+            toData: { $0 },
+            fromData: { $0 },
+            diffV2: { reference, new in
+                if reference == new { return nil }
+                return evaluation(reference, new, tier: tier)
+            }
+        )
+    }
 
     private static func strategy(
         size: CGSize,
-        traits: UITraitCollection
+        traits: UITraitCollection,
+        tier: Tier
     ) -> Snapshotting<UIViewController, Data> {
         let imageStrategy: Snapshotting<UIViewController, UIImage> = .image(
             size: size,
@@ -318,7 +369,7 @@ import XCTest
         )
         return Snapshotting(
             pathExtension: "png",
-            diffing: tolerantPNGDiffing,
+            diffing: pngDiffing(for: tier),
             asyncSnapshot: { viewController in
                 imageStrategy.snapshot(viewController).map { $0.pngData() ?? Data() }
             }
@@ -337,9 +388,10 @@ import XCTest
     ///         GallerySnapshot.assertFragment(view, candidate: "lifecycle-bar", style: style)
     ///     }
     ///
-    /// The comparison is the pixel tolerance documented on the type: identical
-    /// bytes pass, otherwise no channel may move by more than 4 levels and at
-    /// most 0.05% of pixels may differ.
+    /// The comparison tier is declared on the registry candidate: `strict`
+    /// unless it declares `artwork` with a reason. Identical bytes pass;
+    /// otherwise the candidate's tier budget applies. An artwork specimen is
+    /// evidence-only and never gates a port.
     static func assertFragment<Content: View>(
         _ content: Content,
         candidate id: String,
@@ -347,6 +399,8 @@ import XCTest
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let tier = GalleryRegistry.candidate(id)
+            .flatMap { Tier(rawValue: $0.comparisonTier) } ?? .strict
         let controller = UIHostingController(rootView: pinned(Fragment(content: content), style: style))
         controller.overrideUserInterfaceStyle = style.userInterfaceStyle
         controller.view.backgroundColor = .clear
@@ -385,7 +439,8 @@ import XCTest
             of: controller,
             as: strategy(
                 size: CGSize(width: screenSize.width, height: height),
-                traits: style.traits
+                traits: style.traits,
+                tier: tier
             ),
             named: style.rawValue,
             record: .missing,
