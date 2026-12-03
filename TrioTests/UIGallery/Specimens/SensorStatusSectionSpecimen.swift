@@ -1,6 +1,7 @@
 import G7SensorKit
 import LoopKitUI
 import SwiftUI
+import TesseraUI
 
 @testable import G7SensorKitUI
 @testable import SyaiKitUI
@@ -16,13 +17,12 @@ import SwiftUI
 ///
 /// Tier: B for both shapes. `statusSection` is a private @ViewBuilder on
 /// `SyaiSettingsView` and needs a live `SyaiCGMManager` behind its view model,
-/// so the section's contents are recomposed here in the kit's real order. What
-/// is not copied: the status row is the kit's own `SyaiSensorStatusDisplay`
-/// (Tier A) for its icon, title, message and severity colour; the hero is the
-/// kit's own `sensor` asset through `Image(imageName:)`; the lifecycle line is
-/// the kit's 28pt number plus 4x-scaled `ProgressView`. G7's card is recomposed
-/// from `sensorCard` around the kit's own `G7LifecycleBar` (Tier A) and
-/// `G7SensorModel.g7.image`.
+/// so the fixed data is supplied here. Since the adoption, the Syai half renders
+/// TesseraUI's `DeviceStatusSection` itself: Syai's data (`SyaiSensorStatusDisplay`,
+/// Tier A), Syai's `sensor` asset through `Image(imageName:)`, Syai's lifecycle
+/// view and Syai's notice copy, with the composite owning the order and the
+/// rows. G7's card is recomposed from `sensorCard` around the kit's own
+/// `G7LifecycleBar` (Tier A) and `G7SensorModel.g7.image`.
 ///
 /// This is a composite, not a component: it owns the order (art, lifecycle,
 /// status, notices, end action) and which rows appear. The two shapes below are
@@ -84,10 +84,18 @@ struct SensorStatusSectionSpecimen: View {
     }
 }
 
-// MARK: - Syai statusSection, recomposed
+// MARK: - Syai statusSection, adopted
 
-/// The contents of `statusSection`, in the kit's order: hero and lifecycle in
-/// one row, then the status row, then whichever conditional rows apply.
+/// `statusSection` as it is now: the kit hands its rows to TesseraUI's
+/// `DeviceStatusSection`. The data is Syai's own `SyaiSensorStatusDisplay`, the
+/// hero is the kit's `sensor` asset through `Image(imageName:)`, the lifecycle
+/// line is the kit's 28pt number plus 4x-scaled `ProgressView`, and the notice
+/// copy is the kit's; the order, the status row, the notice row and the
+/// destructive end action are the composite's.
+///
+/// This is the post-adoption render. The pre-adoption one - a hand-built hero,
+/// lifecycle row, status row, centred end row and hand-built notice row - is in
+/// this file's history at the `ui-composite-verdicts/integration` commit.
 private struct SyaiStatusSectionContent: View {
     enum Style {
         case active
@@ -96,28 +104,44 @@ private struct SyaiStatusSectionContent: View {
 
     let style: Style
 
-    @Environment(\.guidanceColors) private var guidanceColors
-
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Image(imageName: "sensor")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 150)
-                Spacer()
-            }
-            lifecycleRow.padding(.bottom, 8)
-        }
+        DeviceStatusSection(
+            status: status.deviceStatus,
+            deviceImage: Image(imageName: "sensor"),
+            deviceFallback: Self.artworkFallback,
+            lifecycle: DeviceSlot { lifecycleRow },
+            notices: notices,
+            endAction: style == .active ? {} : nil,
+            endActionTitle: String(localized: "End Sensor", comment: "end sensor")
+        )
+    }
 
-        SyaiStatusRow(status: style == .active ? .ok : .warmingUp)
-
-        if style == .active {
-            endSensorRow
-        } else {
-            officialAppConnectedRow
+    private var status: SyaiSensorStatusDisplay {
+        switch style {
+        case .active: return .ok
+        case .warmingUp: return .warmingUp
         }
+    }
+
+    /// The fallback the composite requires: the same symbol `Image(imageName:)`
+    /// uses when the bundle carries no artwork.
+    private static var artworkFallback: Image {
+        Image(systemName: "sensor.tag.radiowaves.forward")
+    }
+
+    private var notices: [DeviceNotice] {
+        guard style == .warmingUp else { return [] }
+        return [
+            DeviceNotice(
+                id: "official-app",
+                kind: .warning,
+                title: String(localized: "Close the Syai App", comment: "official app connected title"),
+                message: String(
+                    localized: "Trio can't reach this sensor yet. It can only talk to one app at a time, so force-quit the official Syai app (swipe it away in the app switcher) to let Trio connect.",
+                    comment: "official app connected message (1: appName)"
+                )
+            )
+        ]
     }
 
     @ViewBuilder private var lifecycleRow: some View {
@@ -145,55 +169,6 @@ private struct SyaiStatusSectionContent: View {
                 }
                 SwiftUI.ProgressView(value: 0.4)
                     .scaleEffect(x: 1, y: 4, anchor: .center).padding(.top, 7)
-            }
-        }
-    }
-
-    @ViewBuilder private var endSensorRow: some View {
-        Button(action: {}) {
-            HStack {
-                Spacer()
-                Text(verbatim: "End Sensor")
-                    .foregroundColor(guidanceColors.critical)
-                Spacer()
-            }
-            .font(.body.weight(.semibold))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    @ViewBuilder private var officialAppConnectedRow: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(guidanceColors.warning)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Close the Syai App")
-                    .fontWeight(.heavy).foregroundStyle(.primary)
-                Text(
-                    verbatim: "Trio can't reach this sensor yet. It can only talk to one app at a time, so force-quit the official Syai app (swipe it away in the app switcher) to let Trio connect."
-                )
-                .foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-    }
-}
-
-/// `sensorStatusRow`, recomposed around the kit's own status model, so the
-/// icon, title, message and severity colour are the kit's.
-private struct SyaiStatusRow: View {
-    @Environment(\.guidanceColors) private var guidanceColors
-
-    let status: SyaiSensorStatusDisplay
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: status.iconName)
-                .foregroundStyle(status.iconColor(guidanceColors))
-            VStack(alignment: .leading, spacing: 2) {
-                status.title.fontWeight(.heavy).foregroundStyle(.primary)
-                status.message.foregroundStyle(.secondary)
             }
         }
     }

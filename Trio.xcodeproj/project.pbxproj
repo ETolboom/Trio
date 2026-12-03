@@ -15,6 +15,7 @@
 		5EAA00042F0000000000A004 /* SyaiKitUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 03B15F4C3077CD5400DFEBE4 /* SyaiKitUI.framework */; };
 		5EAA00052F0000000000A005 /* G7SensorKitUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B4BA75F2D8DBD690069D5B8 /* G7SensorKitUI.framework */; };
 		5EAA00062F0000000000A006 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 5EAA00022F0000000000A002 /* SnapshotTesting */; };
+		5EAA00072F0000000000A007 /* TesseraUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5E4A00012F1000000000A002 /* TesseraUI */; };
 		320D030F724170A637F06D50 /* (null) in Sources */ = {isa = PBXBuildFile; };
 		3811DE1025C9D37700A708ED /* Swinject in Frameworks */ = {isa = PBXBuildFile; productRef = 3811DE0F25C9D37700A708ED /* Swinject */; };
 		38B17B6625DD90E0005CAE3D /* SwiftDate in Frameworks */ = {isa = PBXBuildFile; productRef = 38B17B6525DD90E0005CAE3D /* SwiftDate */; };
@@ -470,6 +471,7 @@
 				5EAA00042F0000000000A004 /* SyaiKitUI.framework in Frameworks */,
 				5EAA00052F0000000000A005 /* G7SensorKitUI.framework in Frameworks */,
 				5EAA00062F0000000000A006 /* SnapshotTesting in Frameworks */,
+				5EAA00072F0000000000A007 /* TesseraUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -681,6 +683,7 @@
 			name = TrioTests;
 			packageProductDependencies = (
 				5EAA00022F0000000000A002 /* SnapshotTesting */,
+				5E4A00012F1000000000A002 /* TesseraUI */,
 			);
 			productName = TrioTests;
 			productReference = 38FCF3ED25E9028E0078B0D1 /* TrioTests.xctest */;
