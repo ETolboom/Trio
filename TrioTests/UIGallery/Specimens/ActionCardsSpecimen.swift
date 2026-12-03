@@ -12,6 +12,14 @@ import SwiftUI
 /// label, 16pt vertical padding, a 12pt rounded grouped background, and 0.4
 /// opacity when disabled.
 ///
+/// The second card is the one the review asked to see, because it is the same
+/// cell in two different states rather than one cell with a disabled flag: in
+/// the grid at `DanaKitSettingsView.swift:216`, `if viewModel.isTempBasal` shows
+/// "Stop Temp Basal" and otherwise shows "Set manual temp basal" (disabled only
+/// while suspended). A temp basal that is running has no manual-temp-basal card
+/// at all, and a stopped pump has no stop card, so the pair below is the state
+/// the review wanted next to the running one.
+///
 /// It also carries the other Dana row the review asked about: "Sync pump data"
 /// (`DanaKitSettingsView.swift:258`, the `Button` calling `viewModel.syncData()`)
 /// in its idle and syncing states - the row is disabled while `isSyncing`, and
@@ -27,14 +35,21 @@ struct ActionCardsSpecimen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            section("Dana pumpManagementActionCard - normal") {
+            section("Dana pumpManagementActionCard - temp basal running (isTempBasal)") {
                 LazyVGrid(columns: columns, spacing: 12) {
                     card(title: "Suspend Delivery", systemImage: "pause.circle.fill", iconColor: guidanceColors.warning)
                     card(title: "Stop Temp Basal", systemImage: "xmark.circle.fill", iconColor: .accentColor)
                 }
             }
 
-            section("Dana pumpManagementActionCard - disabled") {
+            section("Dana pumpManagementActionCard - temp basal stopped: no stop card, the manual card is enabled") {
+                LazyVGrid(columns: columns, spacing: 12) {
+                    card(title: "Suspend Delivery", systemImage: "pause.circle.fill", iconColor: guidanceColors.warning)
+                    card(title: "Set manual temp basal", systemImage: "plus.circle.fill", iconColor: .accentColor)
+                }
+            }
+
+            section("Dana pumpManagementActionCard - disabled (suspended)") {
                 LazyVGrid(columns: columns, spacing: 12) {
                     card(
                         title: "Set manual temp basal",
