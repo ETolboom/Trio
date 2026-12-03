@@ -66,6 +66,9 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "card", tier: .a) {
             CardSpecimen()
+        },
+        GallerySpecimen(id: "calibration-flow", tier: .b) {
+            CalibrationFlowSpecimen()
         }
     ]
 }

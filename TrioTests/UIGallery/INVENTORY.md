@@ -7,7 +7,8 @@ Phase 2.
 
 The inventory is data, not prose: `GalleryRegistry.swift` holds the candidates
 and `tools/port_manifest.py` generates the tables below from it by scanning the
-cited sources. Hand-written notes live outside the generated block.
+cited sources. Hand-written notes live outside the generated block. The rendered
+review page is `index.html` in the same folder.
 
 ## How to read the tiers
 
@@ -525,5 +526,21 @@ be expressed in the same terms; until then it stays where it is.
 ## Verdicts
 
 Empty until review. Recorded per candidate as
-`adopt | adopt-with-changes | keep-local | drop`, and this table is the
+`adopt | adopt-with-changes | keep-local | drop`, and that verdict is the
 contract for Phase 2.
+
+The review page is `TrioTests/UIGallery/index.html`: one section per candidate
+with its light and dark render side by side, the metadata above, the port
+manifest rows with file:line evidence, and an empty verdict cell. It is
+generated from `GalleryRegistry.swift` by `tools/gallery_index.py` and opens
+standalone - no fonts, scripts or images are fetched, every image is a relative
+reference into `__Snapshots__/`.
+
+```
+python3 TrioTests/UIGallery/tools/gallery_index.py           # write
+python3 TrioTests/UIGallery/tools/gallery_index.py --check   # verify
+```
+
+`GalleryIndexTests` also asserts that every registered specimen has a section and
+both images on the page, so a registry entry without a render cannot pass the
+suite.

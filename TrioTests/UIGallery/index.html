@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 UI gallery - TesseraUI</title>
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; padding: 24px 20px 64px; max-width: 1100px;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: Canvas; color: CanvasText;
+}
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: GrayText; }
+p.lede { margin: 0 0 24px; color: GrayText; }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 0; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, CanvasText 12%, transparent); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: GrayText; }
+.tier { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600;
+        background: color-mix(in srgb, CanvasText 10%, transparent); }
+.tier-b { background: color-mix(in srgb, #f0a030 22%, transparent); }
+section.candidate { margin: 40px 0 0; padding-top: 24px; border-top: 2px solid color-mix(in srgb, CanvasText 14%, transparent); }
+.shots { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0 0; }
+.shots figure { margin: 0; flex: 1 1 320px; }
+.shots img { width: 100%; height: auto; border-radius: 10px;
+             border: 1px solid color-mix(in srgb, CanvasText 14%, transparent); background: #fff; }
+figcaption { font-size: 12px; color: GrayText; margin-top: 6px; }
+dl { margin: 16px 0 0; }
+dt { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: GrayText; margin-top: 12px; }
+dd { margin: 2px 0 0; }
+ul.sources { margin: 4px 0 0; padding-left: 18px; }
+ul.sources li { margin: 2px 0; }
+.verdict { margin-top: 20px; padding: 14px; border-radius: 10px;
+           border: 1px dashed color-mix(in srgb, CanvasText 30%, transparent); }
+.verdict .cell { min-height: 44px; margin-top: 8px; }
+.verdict .options { font-size: 12px; color: GrayText; }
+</style>
+</head>
+<body>
+<h1>Phase 1 UI gallery</h1>
+<p class="lede">16 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Mark each candidate <code>adopt</code>, <code>adopt-with-changes</code>, <code>keep-local</code> or <code>drop</code> in its verdict cell.</p>
+<h2>Summary</h2>
+<table>
+<thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="#c-lifecycle-bar"><code>lifecycle-bar</code></a></td><td><span class="tier tier-a">A</span></td><td>Lifecycle bar</td><td>3</td><td><code>guidanceColors</code></td><td>free - Color, Capsule and ProgressView only</td><td data-diffing="verdict-summary-lifecycle-bar"></td></tr>
+<tr><td>2</td><td><a href="#c-status-row"><code>status-row</code></a></td><td><span class="tier tier-b">B</span></td><td>Status row (icon, bold title, message)</td><td>3</td><td><code>guidanceColors</code>, <code>GuidanceColors</code></td><td>low - own SeverityColors replaces GuidanceColors</td><td data-diffing="verdict-summary-status-row"></td></tr>
+<tr><td>3</td><td><a href="#c-status-display"><code>status-display</code></a></td><td><span class="tier tier-a">A</span></td><td>Status display model (severity to icon, colour, title, message)</td><td>2</td><td><code>GuidanceColors</code></td><td>low - the only LoopKitUI dependency is GuidanceColors</td><td data-diffing="verdict-summary-status-display"></td></tr>
+<tr><td>4</td><td><a href="#c-error-summary"><code>error-summary</code></a></td><td><span class="tier tier-a">A</span></td><td>Error summary (icon, bold description, footnote recovery)</td><td>3</td><td><code>GuidanceColors</code>, <code>guidanceColors</code></td><td>low - GuidanceColors for the icon colour</td><td data-diffing="verdict-summary-error-summary"></td></tr>
+<tr><td>5</td><td><a href="#c-account-login"><code>account-login</code></a></td><td><span class="tier tier-b">B</span></td><td>Account login</td><td>2</td><td><code>dismissAction</code>, <code>appName</code>, <code>guidanceColors</code>, <code>ActionButtonStyle</code>, <code>ActivityIndicator</code></td><td>low - own button style and spinner</td><td data-diffing="verdict-summary-account-login"></td></tr>
+<tr><td>6</td><td><a href="#c-scanner"><code>scanner</code></a></td><td><span class="tier tier-b">B</span></td><td>Scanner and pairing list</td><td>5</td><td><code>isPresented</code>, <code>dismissAction</code>, <code>ActivityIndicator</code></td><td>low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner</td><td data-diffing="verdict-summary-scanner"></td></tr>
+<tr><td>7</td><td><a href="#c-guide-carousel"><code>guide-carousel</code></a></td><td><span class="tier tier-b">B</span></td><td>Guided step carousel</td><td>4</td><td><code>ActionButtonStyle</code>, <code>actionButtonStyle</code>, <code>appName</code></td><td>low - own primary button replaces ActionButtonStyle</td><td data-diffing="verdict-summary-guide-carousel"></td></tr>
+<tr><td>8</td><td><a href="#c-callout"><code>callout</code></a></td><td><span class="tier tier-b">B</span></td><td>Callout (note and caution)</td><td>2</td><td>none</td><td>free - a tinted rounded box, a Label and footnote text only</td><td data-diffing="verdict-summary-callout"></td></tr>
+<tr><td>9</td><td><a href="#c-calibration-flow"><code>calibration-flow</code></a></td><td><span class="tier tier-b">B</span></td><td>Calibration flow (advice, entry, large-difference warning)</td><td>4</td><td><code>ActionButtonStyle</code>, <code>actionButtonStyle</code>, <code>guidanceColors</code>, <code>insetGroupedListStyle</code>, <code>DisplayGlucosePreference</code></td><td>medium - needs a glucose formatting protocol to shed DisplayGlucosePreference</td><td data-diffing="verdict-summary-calibration-flow"></td></tr>
+<tr><td>10</td><td><a href="#c-action-cards"><code>action-cards</code></a></td><td><span class="tier tier-b">B</span></td><td>Action card grid</td><td>3</td><td><code>guidanceColors</code>, <code>insulinTintColor</code>, <code>ActivityIndicator</code></td><td>low - GuidanceColors and insulinTintColor become tokens</td><td data-diffing="verdict-summary-action-cards"></td></tr>
+<tr><td>11</td><td><a href="#c-choice-list"><code>choice-list</code></a></td><td><span class="tier tier-a">A</span></td><td>Choice list (radio row with subtitle, badge, disabled)</td><td>3</td><td><code>CheckmarkListItem</code>, <code>insetGroupedListStyle</code>, <code>appName</code>, <code>actionButtonStyle</code></td><td>low - CheckmarkListItem is the one real LoopKitUI dependency</td><td data-diffing="verdict-summary-choice-list"></td></tr>
+<tr><td>12</td><td><a href="#c-temp-basal"><code>temp-basal</code></a></td><td><span class="tier tier-a">A</span></td><td>Manual temp basal entry</td><td>3</td><td><code>ActionButtonStyle</code>, <code>guidanceColors</code>, <code>appName</code>, <code>PumpManagerError</code>, <code>QuantityFormatter</code>, <code>LoopQuantity</code></td><td>medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models</td><td data-diffing="verdict-summary-temp-basal"></td></tr>
+<tr><td>13</td><td><a href="#c-insulin-type"><code>insulin-type</code></a></td><td><span class="tier tier-a">A</span></td><td>Insulin type confirmation</td><td>3</td><td><code>InsulinType</code>, <code>InsulinTypeChooser</code>, <code>actionButtonStyle</code>, <code>insetGroupedListStyle</code></td><td>medium - InsulinType is a LoopKit model; port it or take an id plus display pair</td><td data-diffing="verdict-summary-insulin-type"></td></tr>
+<tr><td>14</td><td><a href="#c-reservoir"><code>reservoir</code></a></td><td><span class="tier tier-a">A</span></td><td>Reservoir gauge</td><td>3</td><td><code>LocalizedString</code></td><td>free - only the LocalizedString helper; the gauge itself is art</td><td data-diffing="verdict-summary-reservoir"></td></tr>
+<tr><td>15</td><td><a href="#c-setup-complete"><code>setup-complete</code></a></td><td><span class="tier tier-a">A</span></td><td>Setup complete</td><td>3</td><td><code>appName</code>, <code>actionButtonStyle</code></td><td>low - appName plus the action button style</td><td data-diffing="verdict-summary-setup-complete"></td></tr>
+<tr><td>16</td><td><a href="#c-card"><code>card</code></a></td><td><span class="tier tier-a">A</span></td><td>Card container</td><td>3</td><td>none</td><td>free - plain SwiftUI shapes</td><td data-diffing="verdict-summary-card"></td></tr>
+</tbody>
+</table>
+<section class="candidate" id="c-lifecycle-bar" data-diffing="lifecycle-bar">
+<h2><code>lifecycle-bar</code> - Lifecycle bar <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7LifecycleBar.swift</code> (G7LifecycleBar)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift</code> (sensorLifecycleRow)</li>
+<li><code>LibreLoop/LibreLoopUI/Views/LibreLoopLifecycleBar.swift</code> (LibreLoopLifecycleBar)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/lifecycle-bar.light.png" alt="lifecycle-bar in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/lifecycle-bar.dark.png" alt="lifecycle-bar in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The 8pt capsule session countdown, written three times: G7LifecycleBar, LibreLoopLifecycleBar, and the Syai sensorLifecycleRow (a 28pt number plus a 4x-scaled ProgressView).</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceLifecycleBar(progress:remaining:state:caption:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Colour thresholds, the warmup/expired copy, the 28pt number treatment, and the bar geometry stay with the kit or become tokens.</dd>
+<dt>Port cost</dt>
+<dd>free - Color, Capsule and ProgressView only</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:83</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:88</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:96</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-lifecycle-bar">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-status-row" data-diffing="status-row">
+<h2><code>status-row</code> - Status row (icon, bold title, message) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift</code> (sensorStatusRow)</li>
+<li><code>SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift</code> (SyaiSensorStatusDisplay)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift</code> (G7PairingView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/status-row.light.png" alt="status-row in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/status-row.dark.png" alt="status-row in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Icon + heavy title + secondary message, the shape every kit repeats: Syai sensorStatusRow, AccuChek SensorStatusDisplay usage, Medtrum status rows, G7 sensorSection.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceStatusRow(severity:iconName:title:message:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The severity vocabulary and the copy per kit stay local; only the three-part layout is shared.</dd>
+<dt>Port cost</dt>
+<dd>low - own SeverityColors replaces GuidanceColors</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:83</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:88</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:96</code></td><td>3</td></tr>
+<tr><td><code>GuidanceColors</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift:53</code></td><td>1</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-status-row">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-status-display" data-diffing="status-display">
+<h2><code>status-display</code> - Status display model (severity to icon, colour, title, message) <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 2</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift</code> (SyaiSensorStatusDisplay)</li>
+<li><code>AccuChekKit/AccuChekUI/Models/SensorStatusDisplay.swift</code> (SensorStatusDisplay)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/status-display.light.png" alt="status-display in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/status-display.dark.png" alt="status-display in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Two hand-rolled enums with the same nine-ish states: SyaiSensorStatusDisplay and the AccuChek SensorStatusDisplay, rendered as one icon/title/message grid across every case.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceStatusDisplay(severity:iconName:title:message:) with a CaseIterable case list</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The case list, the copy, and per-kit affordances such as AccuChek&#x27;s calibrationDue flag stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - the only LoopKitUI dependency is GuidanceColors</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>GuidanceColors</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Models/SyaiSensorStatusDisplay.swift:53</code></td><td>1</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-status-display">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-error-summary" data-diffing="error-summary">
+<h2><code>error-summary</code> - Error summary (icon, bold description, footnote recovery) <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift</code> (ErrorView)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsertCannulaView.swift</code> (ErrorView)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitRefillReservoirCannula.swift</code> (DanaKitRefillReservoirCannula)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/error-summary.light.png" alt="error-summary in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/error-summary.dark.png" alt="error-summary in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Omnipod DesignElements ErrorView in normal and critical, the only reusable error summary in the tree; Dana and Medtrum inline the same triangle plus text.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceErrorSummary(description:recovery:criticality:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The copy, and whether a given error is critical or normal, stays with the kit.</dd>
+<dt>Port cost</dt>
+<dd>low - GuidanceColors for the icon colour</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>GuidanceColors</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift:24</code></td><td>1</td></tr>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift:18</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift:24</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/ErrorView.swift:27</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-error-summary">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-account-login" data-diffing="account-login">
+<h2><code>account-login</code> - Account login <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 2</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift</code> (SyaiLoginView)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift</code> (G7ShareSignInView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/account-login.light.png" alt="account-login in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/account-login.dark.png" alt="account-login in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Card background, icon field rows, keychain toggle, error banner and bottom action button: SyaiLoginView and G7ShareSignInView are two independent takes on the same screen.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceLoginView(credentialFields:keepLoggedIn:errorBanner:primaryAction:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Server list, keychain policy copy, and whether sign-in can be skipped stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - own button style and spinner</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>dismissAction</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:14</code></td><td>1</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift:22</code>, <code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift:39</code></td><td>2</td></tr>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift:23</code>, <code>G7SensorKit/G7SensorKitUI/Views/Share/G7ShareSignInView.swift:64</code></td><td>2</td></tr>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:94</code></td><td>1</td></tr>
+<tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift:89</code></td><td>1</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-account-login">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-scanner" data-diffing="scanner">
+<h2><code>scanner</code> - Scanner and pairing list <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 5</p>
+<ul class="sources">
+<li><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift</code> (DanaKitScanView)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingView.swift</code> (G7PairingView)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift</code> (ScanView)</li>
+<li><code>EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift</code> (EversenseScanView)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiApplicatorScannerView.swift</code> (SyaiApplicatorScannerView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/scanner.light.png" alt="scanner in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/scanner.dark.png" alt="scanner in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Six radar/list pairing screens with no shared row or empty state: DanaKitScanView, G7PairingView, AccuChek ScanView, EversenseScanView, SyaiApplicatorScannerView.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceScanList(devices:isScanning:connectingTo:emptyState:onSelect:onCancel:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Empty-state copy, radar versus list presentation, and Syai&#x27;s VisionKit applicator scanner stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - isPresented and dismissAction are small environment shims; ActivityIndicator needs a replacement spinner</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>isPresented</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:5</code>, <code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:48</code>, <code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:55</code></td><td>3</td></tr>
+<tr><td><code>dismissAction</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:6</code>, <code>EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift:6</code></td><td>2</td></tr>
+<tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitScanView.swift:26</code>, <code>AccuChekKit/AccuChekUI/Views/Onboarding/ScanView.swift:37</code>, <code>EversenseKit/EversenseKitUI/Views/Onboarding/EversenseScanView.swift:58</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-scanner">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-guide-carousel" data-diffing="guide-carousel">
+<h2><code>guide-carousel</code> - Guided step carousel <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 4</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift</code> (stepCard)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift</code> (G7ApplyStepsView)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Onboarding/SensorPlacementView.swift</code> (SensorPlacementView)</li>
+<li><code>EversenseKit/EversenseKitUI/Views/Settings/PlacementGuideView.swift</code> (PlacementGuideView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/guide-carousel.light.png" alt="guide-carousel in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/guide-carousel.dark.png" alt="guide-carousel in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Page dots, back/next/done, illustration slot and step counter, reimplemented five times: SyaiSensorPlacementView, G7ApplyStepsView with G7StepFigure, AccuChek SensorPlacementView, Eversense PlacementGuideView, Dana explanation views.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceStepCarousel(steps:step:onBack:onNext:onDone:illustration:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Step content, art and the per-kit illustration slot stay local; only the paging chrome and the nav buttons are shared.</dd>
+<dt>Port cost</dt>
+<dd>low - own primary button replaces ActionButtonStyle</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift:173</code>, <code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift:182</code>, <code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift:187</code></td><td>3</td></tr>
+<tr><td><code>actionButtonStyle</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift:169</code></td><td>1</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift:129</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift:153</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-guide-carousel">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-callout" data-diffing="callout">
+<h2><code>callout</code> - Callout (note and caution) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 2</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiSensorPlacementView.swift</code> (CalloutKind)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7ApplySensorView.swift</code> (G7ApplyStepCard)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/callout.light.png" alt="callout in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/callout.dark.png" alt="callout in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>A tinted rounded box with an icon and a bulleted body: Syai CalloutKind (note/caution) in the placement steps, plus the note rows in the G7 apply steps.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceCallout(kind:title:) { bullets }</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Colours (accent for note, orange for caution), icons and the copy stay with the kit or become tokens.</dd>
+<dt>Port cost</dt>
+<dd>free - a tinted rounded box, a Label and footnote text only</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<p>No LoopKit or LoopKitUI symbol in the cited sources.</p>
+<div class="verdict" data-diffing="verdict-callout">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-calibration-flow" data-diffing="calibration-flow">
+<h2><code>calibration-flow</code> - Calibration flow (advice, entry, large-difference warning) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 4</p>
+<ul class="sources">
+<li><code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift</code> (G7CalibrationFlowView)</li>
+<li><code>AccuChekKit/AccuChekUI/Views/Settings/CalibrationView.swift</code> (CalibrationView)</li>
+<li><code>LibreTransmitter/LibreTransmitterUI/Views/Settings/CalibrationEditView.swift</code> (CalibrationEditView)</li>
+<li><code>Trio/Sources/Modules/Calibrations/View/CalibrationsRootView.swift</code> (CalibrationsRootView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/calibration-flow.light.png" alt="calibration-flow in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/calibration-flow.dark.png" alt="calibration-flow in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The advice page and the plus or minus 40 mg/dL warning are G7-only ideas every CGM needs: G7CalibrationFlowView, AccuChek CalibrationView, LibreTransmitter CalibrationEditView, Trio CalibrationsRootView.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceCalibrationFlow(advice:entry:largeDifferenceThreshold:formatGlucose:onSend:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Thresholds such as G7&#x27;s 40 mg/dL, the advice copy, and the glucose unit formatting stay local.</dd>
+<dt>Port cost</dt>
+<dd>medium - needs a glucose formatting protocol to shed DisplayGlucosePreference</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>AccuChekKit/AccuChekUI/Views/Settings/CalibrationView.swift:52</code></td><td>1</td></tr>
+<tr><td><code>actionButtonStyle</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:50</code>, <code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:98</code>, <code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:120</code></td><td>3</td></tr>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:246</code>, <code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:309</code>, <code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:336</code></td><td>3</td></tr>
+<tr><td><code>insetGroupedListStyle</code></td><td>LoopKitUI</td><td><code>G7SensorKit/G7SensorKitUI/Views/Calibration/G7CalibrationFlowView.swift:323</code></td><td>1</td></tr>
+<tr><td><code>DisplayGlucosePreference</code></td><td>LoopKitUI</td><td><code>AccuChekKit/AccuChekUI/Views/Settings/CalibrationView.swift:6</code></td><td>1</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-calibration-flow">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-action-cards" data-diffing="action-cards">
+<h2><code>action-cards</code> - Action card grid <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (pumpManagementActionCard)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (OmniSettingsView)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (MedtrumKitSettings)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/action-cards.light.png" alt="action-cards in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/action-cards.dark.png" alt="action-cards in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Two-column icon + title buttons with disabled and warning states: Dana pumpManagementActionCard (stop temp basal, suspend), Medtrum and Omnipod settings.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceActionCard(title:systemImage:iconColor:isDisabled:isWorking:action:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Which actions exist, their icons, and the warning colour per state stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - GuidanceColors and insulinTintColor become tokens</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:7</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:210</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:483</code></td><td>3</td></tr>
+<tr><td><code>insulinTintColor</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:9</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:655</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift:41</code></td><td>3</td></tr>
+<tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:265</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:280</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:293</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-action-cards">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-choice-list" data-diffing="choice-list">
+<h2><code>choice-list</code> - Choice list (radio row with subtitle, badge, disabled) <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift</code> (PodTypeChooser)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiTelemetryTierRow.swift</code> (SyaiTelemetryTierRow)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsPumpSpeed.swift</code> (CheckmarkListItem)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/choice-list.light.png" alt="choice-list in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/choice-list.dark.png" alt="choice-list in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The same radio control implemented three times: Omnipod PodTypeChooser and PodTypeSelection, Syai SyaiTelemetryTierRow (the only one with a Recommended badge), Dana pump-speed selection.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceChoiceList(options:selection:badge:isDisabled:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Option titles and descriptions, and whether a Recommended badge exists, stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - CheckmarkListItem is the one real LoopKitUI dependency</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>CheckmarkListItem</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift:88</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsPumpSpeed.swift:21</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsPumpSpeed.swift:33</code></td><td>3</td></tr>
+<tr><td><code>insetGroupedListStyle</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift:48</code></td><td>1</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift:15</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift:41</code></td><td>2</td></tr>
+<tr><td><code>actionButtonStyle</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/PodTypeSelection.swift:52</code></td><td>1</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-choice-list">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-temp-basal" data-diffing="temp-basal">
+<h2><code>temp-basal</code> - Manual temp basal entry <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift</code> (ManualTempBasalEntryView)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift</code> (ManualTempBasalEntryView)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift</code> (ManualTempBasalView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/temp-basal.light.png" alt="temp-basal in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/temp-basal.dark.png" alt="temp-basal in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Three files, one form: Dana ManualTempBasalEntryView, Omnipod ManualTempBasalEntryView, Medtrum ManualTempBasalView.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceTempBasalEntry(rate:durations:currentBasal:formatRate:formatDuration:onEnact:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The allowed rate and duration ladders (Dana 0 to 200 in steps of 10), the enact closure, and the error copy stay local.</dd>
+<dt>Port cost</dt>
+<dd>medium - PumpManagerError and QuantityFormatter with LoopQuantity are LoopKit models</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>ActionButtonStyle</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:131</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift:130</code>, <code>MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift:72</code></td><td>3</td></tr>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:6</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift:17</code></td><td>2</td></tr>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift:5</code>, <code>MedtrumKit/MedtrumKitUI/Views/Settings/ManualTempBasalView.swift:49</code></td><td>2</td></tr>
+<tr><td><code>PumpManagerError</code></td><td>LoopKit</td><td><code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:9</code>, <code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:15</code>, <code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:26</code></td><td>3</td></tr>
+<tr><td><code>QuantityFormatter</code></td><td>LoopKit</td><td><code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:34</code>, <code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:35</code>, <code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:42</code></td><td>3</td></tr>
+<tr><td><code>LoopQuantity</code></td><td>LoopKit</td><td><code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:53</code>, <code>DanaKit/DanaKitUI/Views/Settings/ManualTempBasalEntryView.swift:56</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/ManualTempBasalEntryView.swift:68</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-temp-basal">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-insulin-type" data-diffing="insulin-type">
+<h2><code>insulin-type</code> - Insulin type confirmation <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift</code> (InsulinTypeConfirmation)</li>
+<li><code>DanaKit/DanaKitUI/Views/Onboarding/InsulinTypeConfirmation.swift</code> (InsulinTypeConfirmation)</li>
+<li><code>MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift</code> (InsulinTypeConfirmation)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/insulin-type.light.png" alt="insulin-type in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/insulin-type.dark.png" alt="insulin-type in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Three copies of the same screen: Omnipod, Dana and Minimed InsulinTypeConfirmation.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceInsulinTypeConfirmation(initial:supported:onConfirm:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The supported list per pump and the default stay local.</dd>
+<dt>Port cost</dt>
+<dd>medium - InsulinType is a LoopKit model; port it or take an id plus display pair</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>InsulinType</code></td><td>LoopKit</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift:16</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift:17</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift:18</code></td><td>3</td></tr>
+<tr><td><code>InsulinTypeChooser</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift:43</code>, <code>DanaKit/DanaKitUI/Views/Onboarding/InsulinTypeConfirmation.swift:26</code>, <code>MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift:42</code></td><td>3</td></tr>
+<tr><td><code>actionButtonStyle</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift:51</code>, <code>MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift:50</code></td><td>2</td></tr>
+<tr><td><code>insetGroupedListStyle</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/InsulinTypeConfirmation.swift:47</code>, <code>MinimedKit/MinimedKitUI/Views/InsulinTypeConfirmation.swift:46</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-insulin-type">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-reservoir" data-diffing="reservoir">
+<h2><code>reservoir</code> - Reservoir gauge <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift</code> (OmniReservoirView)</li>
+<li><code>DanaKit/DanaKitUI/Views/ReservoirView.swift</code> (ReservoirView)</li>
+<li><code>DanaKit/DanaKitUI/Views/DanaKitReservoirView.swift</code> (DanaKitReservoirView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/reservoir.light.png" alt="reservoir in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/reservoir.dark.png" alt="reservoir in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The same fill/progress idea with different art: Omnipod OmniReservoirView (UIKit gauge), Dana ReservoirView and DanaKitReservoirView.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceReservoirGauge(level:maximum:unit:lowThreshold:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Art (the Omnipod UIKit gauge versus the Dana SwiftUI capsule) and the low-reservoir thresholds stay local.</dd>
+<dt>Port cost</dt>
+<dd>free - only the LocalizedString helper; the gauge itself is art</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>LocalizedString</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift:91</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift:92</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniReservoirView.swift:99</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-reservoir">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-setup-complete" data-diffing="setup-complete">
+<h2><code>setup-complete</code> - Setup complete <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift</code> (SetupCompleteView)</li>
+<li><code>DanaKit/DanaKitUI/Views/Onboarding/DanaKitSetupCompleteView.swift</code> (DanaKitSetupCompleteView)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift</code> (G7PairingSuccessView)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/setup-complete.light.png" alt="setup-complete in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/setup-complete.dark.png" alt="setup-complete in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Hero image, title, body and a primary button: DanaKitSetupCompleteView, Omnipod SetupCompleteView, G7PairingSuccessView.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceSetupComplete(hero:title:body:footerCard:primaryTitle:onFinish:)</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Hero art, copy, and the scheduled-reminder card Omnipod shows stay local.</dd>
+<dt>Port cost</dt>
+<dd>low - appName plus the action button style</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>appName</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift:17</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift:21</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift:25</code></td><td>3</td></tr>
+<tr><td><code>actionButtonStyle</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/SetupCompleteView.swift:82</code>, <code>G7SensorKit/G7SensorKitUI/Views/Onboarding/G7PairingSuccessView.swift:76</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-setup-complete">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+<section class="candidate" id="c-card" data-diffing="card">
+<h2><code>card</code> - Card container <span class="tier tier-a">Tier A</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/DesignElements/RoundedCard.swift</code> (RoundedCard)</li>
+<li><code>SyaiKit/SyaiKitUI/Views/Onboarding/SyaiLoginView.swift</code> (cardBackground)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (RoundedRectangle)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/card.light.png" alt="card in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/card.dark.png" alt="card in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>Three definitions of a 16pt rounded grouped card: Omnipod RoundedCard, the Syai private cardBackground modifier, and inline card backgrounds in Dana settings.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceCard(title:footer:content:) and a deviceCardBackground() modifier</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Corner radius and insets differ (16pt Syai, 8pt and inset 16 Omnipod); those become tokens, not behaviour.</dd>
+<dt>Port cost</dt>
+<dd>free - plain SwiftUI shapes</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<p>No LoopKit or LoopKitUI symbol in the cited sources.</p>
+<div class="verdict" data-diffing="verdict-card">
+<h3>Verdict</h3>
+<p class="options">adopt | adopt-with-changes | keep-local | drop</p>
+<div class="cell"></div>
+</div>
+</section>
+</body>
+</html>

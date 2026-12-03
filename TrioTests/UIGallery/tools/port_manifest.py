@@ -184,6 +184,24 @@ def scan_symbol(path: Path, symbol: str, rel: str) -> list[str]:
     return evidence
 
 
+def manifest_rows(candidate: dict, root: Path) -> list[dict]:
+    """Per-symbol evidence for one candidate: name, module, file:line hits."""
+    rows: list[dict] = []
+    for symbol in candidate["symbols"]:
+        evidence: list[str] = []
+        for source in candidate["sources"]:
+            full = root / source["path"]
+            if not full.is_file():
+                continue
+            for hit in scan_symbol(full, symbol["name"], source["path"]):
+                if hit not in evidence and len(evidence) < 3:
+                    evidence.append(hit)
+        rows.append(
+            {"name": symbol["name"], "module": symbol["module"], "evidence": evidence}
+        )
+    return rows
+
+
 def build_manifest(candidates: list[dict], root: Path) -> str:
     missing_paths: list[str] = []
     missing_symbols: list[str] = []
@@ -235,28 +253,19 @@ def build_manifest(candidates: list[dict], root: Path) -> str:
         if candidate["symbols"]:
             lines.append("| Symbol | Module | Evidence | Hits |")
             lines.append("|---|---|---|---|")
-            for symbol in candidate["symbols"]:
-                evidence: list[str] = []
-                for source in candidate["sources"]:
-                    full = root / source["path"]
-                    if not full.is_file():
-                        continue
-                    hits = scan_symbol(full, symbol["name"], source["path"])
-                    for hit in hits:
-                        if hit not in evidence and len(evidence) < 3:
-                            evidence.append(hit)
-                if not evidence:
-                    missing_symbols.append(f"{candidate['id']}: {symbol['name']}")
+            for row in manifest_rows(candidate, root):
+                if not row["evidence"]:
+                    missing_symbols.append(f"{candidate['id']}: {row['name']}")
                     lines.append(
-                        f"| `{symbol['name']}` | {symbol['module']} | NOT FOUND in cited sources | 0 |"
+                        f"| `{row['name']}` | {row['module']} | NOT FOUND in cited sources | 0 |"
                     )
                 else:
                     lines.append(
                         "| `{name}` | {module} | {evidence} | {hits} |".format(
-                            name=symbol["name"],
-                            module=symbol["module"],
-                            evidence=", ".join(f"`{e}`" for e in evidence),
-                            hits=len(evidence),
+                            name=row["name"],
+                            module=row["module"],
+                            evidence=", ".join(f"`{e}`" for e in row["evidence"]),
+                            hits=len(row["evidence"]),
                         )
                     )
         else:
