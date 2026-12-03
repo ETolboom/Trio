@@ -127,6 +127,17 @@ def component_label(candidate: dict) -> str:
     return ", ".join(f"<code>{esc(name)}</code>" for name in names)
 
 
+def composite_label(candidate: dict) -> str:
+    """The composite a candidate builds, or the one it merges into."""
+    names = expanded_names(candidate)
+    if not names:
+        return '<span class="muted">no composite</span>'
+    joined = ", ".join(f"<code>{esc(name)}</code>" for name in names)
+    if candidate["verdict"] == "merge":
+        return f"merges into {joined}"
+    return joined
+
+
 def or_muted(value: str, placeholder: str) -> str:
     return esc(value) if value else f'<span class="muted">{placeholder}</span>'
 
@@ -156,9 +167,9 @@ def render(candidates: list[dict], root: Path) -> str:
         "Each candidate carries the human's recorded verdict and the component "
         "Phase 2 builds from it; the same verdicts generate the contract in "
         "<code>INVENTORY.md</code>. A second batch, the Phase 2a composites "
-        f"({len(composites)}), follows after the reviewed candidates; they stay "
-        "<code>pending</code> until the review records a verdict for them and are "
-        "outside the 15-component contract."
+        f"({len(composites)}), follows after the reviewed candidates; the review "
+        "recorded a verdict for each, and they form the six-composite contract "
+        "in <code>INVENTORY.md</code>, outside the 15-component contract."
         "</p>"
     )
 
@@ -271,16 +282,17 @@ def render(candidates: list[dict], root: Path) -> str:
         '<p class="lede">'
         f"{len(composites)} Phase 2a compositions, registered beside the reviewed components "
         "and outside the 15-component contract. The survey record is "
-        '<code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its pieces '
-        "in order, its source evidence, the API sketch with a required device image and "
-        "a required fallback image, and its light and dark render."
+        '<code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its verdict '
+        "and the composite it builds or merges into, its pieces in order, its source "
+        "evidence, the API sketch with a required device image and a required fallback "
+        "image, and its light and dark render."
         "</p>"
     )
 
     out.append("<table>")
     out.append(
         "<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th>"
-        "<th>sources</th><th>verdict</th></tr></thead>"
+        "<th>sources</th><th>composite</th><th>verdict</th></tr></thead>"
     )
     out.append("<tbody>")
     for index, candidate in enumerate(composites, start=1):
@@ -292,6 +304,7 @@ def render(candidates: list[dict], root: Path) -> str:
             f'<td><span class="tier tier-{candidate["tier"].lower()}">{candidate["tier"]}</span></td>'
             f"<td>{esc(candidate['title'])}</td>"
             f"<td>{len(candidate['sources'])}</td>"
+            f"<td>{composite_label(candidate)}</td>"
             f'<td data-diffing="verdict-summary-{esc(candidate["id"])}">'
             f"{verdict_tag(candidate['verdict'])}</td>"
             "</tr>"
@@ -353,16 +366,20 @@ def render(candidates: list[dict], root: Path) -> str:
         out.append(f"<dd>{esc(candidate['kit_specific'])}</dd>")
         out.append("<dt>Port cost</dt>")
         out.append(f"<dd>{esc(candidate['port_cost'])}</dd>")
-        out.append("<dt>Variant</dt>")
-        out.append(f"<dd>{or_muted(candidate['variant'], 'no single kit won')}</dd>")
         out.append("</dl>")
 
         out.append(f'<div class="verdict" data-diffing="verdict-{esc(cid)}">')
         out.append("<h3>Verdict</h3>")
         out.append(
-            f'<p>{verdict_tag(candidate["verdict"])} '
+            f'<p>{verdict_tag(candidate["verdict"])} {composite_label(candidate)} '
             '<span class="muted">composite - outside the 15-component contract</span></p>'
         )
+        out.append("<dl>")
+        out.append("<dt>Variant</dt>")
+        out.append(f"<dd>{or_muted(candidate['variant'], 'no single kit won')}</dd>")
+        out.append("<dt>Review note</dt>")
+        out.append(f"<dd>{or_muted(candidate['verdict_note'], 'no note')}</dd>")
+        out.append("</dl>")
         out.append("</div>")
         out.append("</section>")
 

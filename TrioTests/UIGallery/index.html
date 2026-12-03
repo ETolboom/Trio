@@ -56,7 +56,7 @@ section.composite { border-top-style: dashed; }
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">17 reviewed candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. A second batch, the Phase 2a composites (8), follows after the reviewed candidates; they stay <code>pending</code> until the review records a verdict for them and are outside the 15-component contract.</p>
+<p class="lede">17 reviewed candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. A second batch, the Phase 2a composites (8), follows after the reviewed candidates; the review recorded a verdict for each, and they form the six-composite contract in <code>INVENTORY.md</code>, outside the 15-component contract.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -778,18 +778,18 @@ section.composite { border-top-style: dashed; }
 </div>
 </section>
 <h2 id="composites">Composite candidates</h2>
-<p class="lede">8 Phase 2a compositions, registered beside the reviewed components and outside the 15-component contract. The survey record is <code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its pieces in order, its source evidence, the API sketch with a required device image and a required fallback image, and its light and dark render.</p>
+<p class="lede">8 Phase 2a compositions, registered beside the reviewed components and outside the 15-component contract. The survey record is <code>TrioTests/UIGallery/COMPOSITES.md</code>. Each entry carries its verdict and the composite it builds or merges into, its pieces in order, its source evidence, the API sketch with a required device image and a required fallback image, and its light and dark render.</p>
 <table>
-<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th><th>sources</th><th>verdict</th></tr></thead>
+<thead><tr><th>#</th><th>id</th><th>area</th><th>tier</th><th>title</th><th>sources</th><th>composite</th><th>verdict</th></tr></thead>
 <tbody>
-<tr><td>1</td><td><a href="#c-composite-device-status-section"><code>composite-device-status-section</code></a></td><td><span class="area">status</span></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td data-diffing="verdict-summary-composite-device-status-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>2</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>3</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>4</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>5</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>6</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td data-diffing="verdict-summary-composite-placement-guide"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>7</td><td><a href="#c-composite-login"><code>composite-login</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-b">B</span></td><td>Login screen (form, account options, error region, submit)</td><td>2</td><td data-diffing="verdict-summary-composite-login"><span class="verdict-tag verdict-pending">pending</span></td></tr>
-<tr><td>8</td><td><a href="#c-composite-account-section"><code>composite-account-section</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-a">A</span></td><td>Account section (identity, session, lockout, sharing, sign out)</td><td>3</td><td data-diffing="verdict-summary-composite-account-section"><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>1</td><td><a href="#c-composite-device-status-section"><code>composite-device-status-section</code></a></td><td><span class="area">status</span></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td><code>DeviceStatusSection</code></td><td data-diffing="verdict-summary-composite-device-status-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>2</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td><code>PumpManageSection</code></td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>3</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td>merges into <code>PumpManageSection</code></td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="verdict-tag verdict-merge">merge</span></td></tr>
+<tr><td>4</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="area">manage</span></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td>merges into <code>PumpManageSection</code></td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="verdict-tag verdict-merge">merge</span></td></tr>
+<tr><td>5</td><td><a href="#c-composite-onboarding-welcome"><code>composite-onboarding-welcome</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Onboarding welcome (hero, explanation, guide affordance, continue)</td><td>4</td><td><code>OnboardingWelcome</code></td><td data-diffing="verdict-summary-composite-onboarding-welcome"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>6</td><td><a href="#c-composite-placement-guide"><code>composite-placement-guide</code></a></td><td><span class="area">onboarding</span></td><td><span class="tier tier-a">A</span></td><td>Placement and apply guide (figure, step card, note, pager)</td><td>4</td><td><code>PlacementGuide</code></td><td data-diffing="verdict-summary-composite-placement-guide"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>7</td><td><a href="#c-composite-login"><code>composite-login</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-b">B</span></td><td>Login screen (form, account options, error region, submit)</td><td>2</td><td><code>LoginScreen</code></td><td data-diffing="verdict-summary-composite-login"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
+<tr><td>8</td><td><a href="#c-composite-account-section"><code>composite-account-section</code></a></td><td><span class="area">account</span></td><td><span class="tier tier-a">A</span></td><td>Account section (identity, session, lockout, sharing, sign out)</td><td>3</td><td><code>AccountSection</code></td><td data-diffing="verdict-summary-composite-account-section"><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
 </tbody>
 </table>
 <section class="candidate composite" id="c-composite-device-status-section" data-diffing="composite-device-status-section">
@@ -812,7 +812,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default</code></p>
+<p><code>DeviceStatusSection(status: DeviceStatus, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, notices: [DeviceNotice] = [], endAction: (() -&gt; Void)? = nil) // required: the status row + both images; slots: lifecycle line, notices, end action</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-device-status-section.light.png" alt="composite-device-status-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-device-status-section.dark.png" alt="composite-device-status-section in dark"><figcaption>dark</figcaption></figure>
@@ -824,12 +824,16 @@ section.composite { border-top-style: dashed; }
 <dd>Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol</dd>
-<dt>Variant</dt>
-<dd>Syai statusSection</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-device-status-section">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>DeviceStatusSection</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai statusSection</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-pump-manage-section" data-diffing="composite-pump-manage-section">
@@ -850,7 +854,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<p><code>PumpManageSection(summary: PumpSummary, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, sync: (@ViewBuilder () -&gt; some View)? = nil, configuration: (@ViewBuilder () -&gt; some View)? = nil) // required: summary + both images; slots: lifecycle, actions (kit grid or rows), sync, configuration</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-pump-manage-section.light.png" alt="composite-pump-manage-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-pump-manage-section.dark.png" alt="composite-pump-manage-section in dark"><figcaption>dark</figcaption></figure>
@@ -862,12 +866,16 @@ section.composite { border-top-style: dashed; }
 <dd>The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol</dd>
-<dt>Variant</dt>
-<dd>DanaKit</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-pump-manage-section">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>PumpManageSection</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>DanaKit</dd>
+<dt>Review note</dt>
+<dd>I like DanaKit (and Medtrum) best, plus the rule it implies, that a kit must be able to add or remove a setting without adjusting the component.</dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-omnipod-manage-section" data-diffing="composite-omnipod-manage-section">
@@ -887,7 +895,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<p><code>PumpManageSection(summary: PumpSummary, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, sync: (@ViewBuilder () -&gt; some View)? = nil, configuration: (@ViewBuilder () -&gt; some View)? = nil) // required: summary + both images; slots: lifecycle, actions (kit grid or rows), sync, configuration</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-omnipod-manage-section.light.png" alt="composite-omnipod-manage-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-omnipod-manage-section.dark.png" alt="composite-omnipod-manage-section in dark"><figcaption>dark</figcaption></figure>
@@ -899,12 +907,16 @@ section.composite { border-top-style: dashed; }
 <dd>The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol</dd>
-<dt>Variant</dt>
-<dd>OmnipodKit</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-omnipod-manage-section">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-merge">merge</span> merges into <code>PumpManageSection</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>OmnipodKit</dd>
+<dt>Review note</dt>
+<dd>Omnipod&#x27;s arrangement becomes a variant of the same component, not a component of its own.</dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-medtrum-manage-section" data-diffing="composite-medtrum-manage-section">
@@ -924,7 +936,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></p>
+<p><code>PumpManageSection(summary: PumpSummary, deviceImage: Image, deviceFallback: Image, lifecycle: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, sync: (@ViewBuilder () -&gt; some View)? = nil, configuration: (@ViewBuilder () -&gt; some View)? = nil) // required: summary + both images; slots: lifecycle, actions (kit grid or rows), sync, configuration</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-medtrum-manage-section.light.png" alt="composite-medtrum-manage-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-medtrum-manage-section.dark.png" alt="composite-medtrum-manage-section in dark"><figcaption>dark</figcaption></figure>
@@ -936,12 +948,16 @@ section.composite { border-top-style: dashed; }
 <dd>The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.</dd>
 <dt>Port cost</dt>
 <dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</dd>
-<dt>Variant</dt>
-<dd>MedtrumKit</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-medtrum-manage-section">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-merge">merge</span> merges into <code>PumpManageSection</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>MedtrumKit</dd>
+<dt>Review note</dt>
+<dd>Medtrum assembles it the way DanaKit does.</dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-onboarding-welcome" data-diffing="composite-onboarding-welcome">
@@ -963,7 +979,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default</code></p>
+<p><code>OnboardingWelcome(title: Text, deviceImage: Image, deviceFallback: Image, content: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil) // required: title + both images; slots: explanation, notice, vendor-app block, guide affordance, continue, cancel</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-onboarding-welcome.light.png" alt="composite-onboarding-welcome in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-onboarding-welcome.dark.png" alt="composite-onboarding-welcome in dark"><figcaption>dark</figcaption></figure>
@@ -975,12 +991,16 @@ section.composite { border-top-style: dashed; }
 <dd>The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.</dd>
 <dt>Port cost</dt>
 <dd>low - the pieces are buttons and text; the kit keeps the copy and the artwork</dd>
-<dt>Variant</dt>
-<dd>Syai SyaiOnboardingView</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-onboarding-welcome">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>OnboardingWelcome</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai SyaiOnboardingView</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-placement-guide" data-diffing="composite-placement-guide">
@@ -1003,7 +1023,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -&gt; Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default</code></p>
+<p><code>DevicePlacementGuide(deviceImage: Image, deviceFallback: Image, pages: [DeviceGuidePage], footer: (@ViewBuilder () -&gt; some View)? = nil) with DeviceGuidePage(section:title:body:note:image:Image,fallback:Image) // required: the page list and both images; slots: page count and copy, each page note, footer (dots, back/next, done)</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-placement-guide.light.png" alt="composite-placement-guide in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-placement-guide.dark.png" alt="composite-placement-guide in dark"><figcaption>dark</figcaption></figure>
@@ -1015,12 +1035,16 @@ section.composite { border-top-style: dashed; }
 <dd>Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.</dd>
 <dt>Port cost</dt>
 <dd>low - own primary button replaces ActionButtonStyle; the step data stays with the kit</dd>
-<dt>Variant</dt>
-<dd>G7 G7ApplyStepCard</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-placement-guide">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>PlacementGuide</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>G7 G7ApplyStepCard</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-login" data-diffing="composite-login">
@@ -1041,7 +1065,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default</code></p>
+<p><code>DeviceLoginScreen(title: Text, providerImage: Image, providerFallback: Image, form: (@ViewBuilder () -&gt; some View)? = nil, error: (@ViewBuilder () -&gt; some View)? = nil, actions: (@ViewBuilder () -&gt; some View)? = nil, footer: (@ViewBuilder () -&gt; some View)? = nil) // required: title + both images; slots: form fields, account options, error region, submit, skip/cancel, legal footnote</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-login.light.png" alt="composite-login in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-login.dark.png" alt="composite-login in dark"><figcaption>dark</figcaption></figure>
@@ -1053,12 +1077,16 @@ section.composite { border-top-style: dashed; }
 <dd>The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.</dd>
 <dt>Port cost</dt>
 <dd>low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator</dd>
-<dt>Variant</dt>
-<dd>Syai SyaiLoginView</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-login">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>LoginScreen</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai SyaiLoginView</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
 </div>
 </section>
 <section class="candidate composite" id="c-composite-account-section" data-diffing="composite-account-section">
@@ -1079,7 +1107,7 @@ section.composite { border-top-style: dashed; }
 </ul>
 <h3>API sketch</h3>
 <p class="required">Required: a device image and a fallback image, both non-optional with no default argument. A kit that forgets either does not compile.</p>
-<p><code>DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default</code></p>
+<p><code>DeviceAccountSection(account: DeviceAccount, providerImage: Image, providerFallback: Image, rows: (@ViewBuilder () -&gt; some View)? = nil, notice: (@ViewBuilder () -&gt; some View)? = nil, sharing: (@ViewBuilder () -&gt; some View)? = nil, signOut: (() -&gt; Void)? = nil, footnote: (@ViewBuilder () -&gt; some View)? = nil) // required: account + both images; slots: extra rows, lockout notice, sharing rows, sign out, footnote</code></p>
 <div class="shots">
 <figure><img src="__Snapshots__/composite-account-section.light.png" alt="composite-account-section in light"><figcaption>light</figcaption></figure>
 <figure><img src="__Snapshots__/composite-account-section.dark.png" alt="composite-account-section in dark"><figcaption>dark</figcaption></figure>
@@ -1091,12 +1119,16 @@ section.composite { border-top-style: dashed; }
 <dd>The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.</dd>
 <dt>Port cost</dt>
 <dd>low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol</dd>
-<dt>Variant</dt>
-<dd>Syai SyaiAccountView</dd>
 </dl>
 <div class="verdict" data-diffing="verdict-composite-account-section">
 <h3>Verdict</h3>
-<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<p><span class="verdict-tag verdict-adopt">adopt</span> <code>AccountSection</code> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai SyaiAccountView</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
 </div>
 </section>
 </body>
