@@ -4,19 +4,21 @@
 The verdicts live in the registry (`GalleryRegistry.swift`), one set of four
 fields per candidate: `verdict`, `proposedName`, `verdictNote`, `variant`. This
 script reads them, asserts every candidate has a verdict from the vocabulary,
-and derives the Phase 2 component list by
+and derives TWO contracts from that one vocabulary by
 
   * expanding `split` - one candidate becomes two components,
   * collapsing `merge` - the candidate disappears into the component it names,
   * excluding `drop` - the candidate is not a component.
 
-It then writes the two tables into INVENTORY.md between the review markers.
+The registry holds two review batches: the Phase 1 components (`kind:
+"component"`, the 15-component contract) and the Phase 2a composites (`kind:
+"composite"`, the six-composite contract). Each batch is derived on its own, so
+neither can leak into the other: a composite is never one of the 15, and a
+component is never one of the six. A composite must be reviewed - `pending` is a
+`--check` failure.
 
-The registry also holds the Phase 2a composites (`kind: "composite"`). They are
-a separate review batch: each is either `pending` or carries a verdict from the
-same vocabulary, none of them is derived into the 15 components, and they never
-appear in the Phase 1 review block. A `--check` therefore passes while the
-composites are still unreviewed.
+It then writes the verdict and contract tables into INVENTORY.md between the
+review markers.
 
     python3 TrioTests/UIGallery/tools/verdicts.py           # write
     python3 TrioTests/UIGallery/tools/verdicts.py --print   # stdout
@@ -24,9 +26,11 @@ composites are still unreviewed.
 
 --check exits non-zero when
   * a candidate has no verdict,
+  * a composite is still `pending`,
   * a candidate has a verdict outside the vocabulary,
   * a merge names no adopting candidate, or a split does not name two,
-  * the derived component list is not the 15 named components, or
+  * a derived contract is not the named list (15 components, 6 composites),
+  * a composite name appears in the component contract or the reverse, or
   * the review block in INVENTORY.md is stale or absent.
 
 No timestamps, no environment data: two runs on the same tree produce the same
@@ -59,8 +63,8 @@ END = "<!-- END REVIEW VERDICTS -->"
 # candidate's pixels go, and the derivation below turns them into components.
 VOCABULARY = ("adopt", "adopt-with-changes", "keep-local", "merge", "split", "drop")
 
-# A composite is a Phase 2a candidate and starts unreviewed; it may also carry a
-# normal verdict later, but it never joins the Phase 1 contract.
+# A composite is a Phase 2a candidate and starts unreviewed. It is reviewed with
+# the same vocabulary as a component, but it never joins the Phase 1 contract.
 PENDING = "pending"
 
 # The areas a composite can belong to. `other` exists so a real candidate that
@@ -90,6 +94,18 @@ EXPECTED_COMPONENTS = (
     "SetupComplete",
 )
 
+# The Phase 2a contract, in derivation order: the composites the review adopted,
+# with OmnipodKit's and MedtrumKit's manage arrangements collapsed into
+# PumpManageSection. A change here is a change to the review.
+EXPECTED_COMPOSITES = (
+    "DeviceStatusSection",
+    "PumpManageSection",
+    "OnboardingWelcome",
+    "PlacementGuide",
+    "LoginScreen",
+    "AccountSection",
+)
+
 NAME_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 
 
@@ -111,12 +127,14 @@ def expanded_names(candidate: dict) -> list[str]:
     return [name] if name else []
 
 
-def derive_components(candidates: list[dict]) -> list[dict]:
-    """The Phase 2 component list: split expanded, merge collapsed, drop out.
+def derive_contract(candidates: list[dict]) -> list[dict]:
+    """One contract from one review batch: split expanded, merge collapsed, drop out.
 
     A component keeps the position of the first candidate that produces it, so
     the list reads in registry order. `merged` holds the candidates that
-    collapsed into it, and `sources` holds every candidate it came from.
+    collapsed into it, `sources` holds every candidate it came from, and `notes`
+    holds the review notes of every source, in order, so the generated table can
+    quote them verbatim.
     """
     order: list[dict] = []
     by_name: dict[str, dict] = {}
@@ -124,6 +142,7 @@ def derive_components(candidates: list[dict]) -> list[dict]:
         verdict = candidate["verdict"]
         if verdict == "drop":
             continue
+        note = candidate["verdict_note"].strip()
         for name in expanded_names(candidate):
             entry = by_name.get(name)
             if entry is None:
@@ -133,6 +152,7 @@ def derive_components(candidates: list[dict]) -> list[dict]:
                     "primary": None,
                     "merged": [],
                     "sources": [],
+                    "notes": [],
                     "variant": "",
                     "note": "",
                 }
@@ -140,6 +160,8 @@ def derive_components(candidates: list[dict]) -> list[dict]:
                 order.append(entry)
             if candidate["id"] not in entry["sources"]:
                 entry["sources"].append(candidate["id"])
+                if note:
+                    entry["notes"].append((candidate["id"], note))
             if verdict == "merge":
                 entry["merged"].append(candidate["id"])
                 continue
@@ -150,40 +172,23 @@ def derive_components(candidates: list[dict]) -> list[dict]:
     return order
 
 
-def validate(candidates: list[dict]) -> list[dict]:
-    """Assert the verdicts are complete, known and derivable. Returns components."""
-    components = [c for c in candidates if c["kind"] == "component"]
-    composites = [c for c in candidates if c["kind"] == "composite"]
+def _validate_batch(
+    candidates: list[dict], kind: str, expected: tuple[str, ...], forbidden: tuple[str, ...]
+) -> list[dict]:
+    """Assert one review batch is complete, known and derives its named contract.
 
-    for candidate in composites:
-        verdict = candidate["verdict"].strip()
-        if not verdict:
-            raise VerdictError(
-                f"{candidate['id']} has no verdict; record {PENDING} or one of {', '.join(VOCABULARY)}"
-            )
-        if verdict != PENDING and verdict not in VOCABULARY:
-            raise VerdictError(
-                f"composite {candidate['id']} has unknown verdict {verdict!r}; "
-                f"expected {PENDING} or one of {', '.join(VOCABULARY)}"
-            )
-        area = candidate["area"].strip()
-        if area not in COMPOSITE_AREAS:
-            raise VerdictError(
-                f"composite {candidate['id']} has area {area!r}; "
-                f"expected one of {', '.join(COMPOSITE_AREAS)}"
-            )
-        proposed = candidate["proposed_name"].strip()
-        if proposed in EXPECTED_COMPONENTS:
-            raise VerdictError(
-                f"composite {candidate['id']} proposes {proposed!r}, which is a Phase 1 "
-                "component; composites are outside the 15"
-            )
-
-    for candidate in components:
+    `forbidden` is the other batch's contract: a name from it here means the two
+    contracts leaked into each other.
+    """
+    for candidate in candidates:
         cid = candidate["id"]
         verdict = candidate["verdict"].strip()
         if not verdict:
             raise VerdictError(f"{cid} has no verdict; record one of {', '.join(VOCABULARY)}")
+        if kind == "composite" and verdict == PENDING:
+            raise VerdictError(
+                f"composite {cid} is still {PENDING}; record one of {', '.join(VOCABULARY)}"
+            )
         if verdict not in VOCABULARY:
             raise VerdictError(
                 f"{cid} has unknown verdict {verdict!r}; expected one of {', '.join(VOCABULARY)}"
@@ -196,21 +201,26 @@ def validate(candidates: list[dict]) -> list[dict]:
         for name in names:
             if not NAME_RE.match(name):
                 raise VerdictError(f"{cid} proposes {name!r}, which is not a component name")
+            if name in forbidden:
+                raise VerdictError(
+                    f"{kind} {cid} proposes {name!r}, which belongs to the other contract; "
+                    f"a {kind} must not leak into it"
+                )
         if verdict == "split" and len(names) < 2:
             raise VerdictError(f"{cid} is split but names {len(names)} component; name two")
 
-    derived_components = derive_components(components)
-    for entry in derived_components:
+    derived = derive_contract(candidates)
+    for entry in derived:
         if entry["primary"] is None:
             raise VerdictError(
                 f"merge target {entry['name']} has no adopting candidate; "
                 f"{', '.join(entry['sources'])} only merge into it"
             )
 
-    derived = tuple(entry["name"] for entry in derived_components)
-    if derived != EXPECTED_COMPONENTS:
-        missing = [name for name in EXPECTED_COMPONENTS if name not in derived]
-        extra = [name for name in derived if name not in EXPECTED_COMPONENTS]
+    names = tuple(entry["name"] for entry in derived)
+    if names != expected:
+        missing = [name for name in expected if name not in names]
+        extra = [name for name in names if name not in expected]
         detail = []
         if missing:
             detail.append("missing " + ", ".join(missing))
@@ -219,10 +229,32 @@ def validate(candidates: list[dict]) -> list[dict]:
         if not detail:
             detail.append("same names, wrong order")
         raise VerdictError(
-            f"derived list is not the {len(EXPECTED_COMPONENTS)} named components "
-            f"({len(derived)} derived: {'; '.join(detail)})"
+            f"derived {kind} list is not the {len(expected)} named {kind}s "
+            f"({len(names)} derived: {'; '.join(detail)})"
         )
-    return derived_components
+    return derived
+
+
+def validate(candidates: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Assert both review batches derive their contracts. Returns (components, composites)."""
+    components = [c for c in candidates if c["kind"] == "component"]
+    composites = [c for c in candidates if c["kind"] == "composite"]
+
+    for candidate in composites:
+        area = candidate["area"].strip()
+        if area not in COMPOSITE_AREAS:
+            raise VerdictError(
+                f"composite {candidate['id']} has area {area!r}; "
+                f"expected one of {', '.join(COMPOSITE_AREAS)}"
+            )
+
+    derived_components = _validate_batch(
+        components, "component", EXPECTED_COMPONENTS, EXPECTED_COMPOSITES
+    )
+    derived_composites = _validate_batch(
+        composites, "composite", EXPECTED_COMPOSITES, EXPECTED_COMPONENTS
+    )
+    return derived_components, derived_composites
 
 
 # --------------------------------------------------------------------------
@@ -238,15 +270,11 @@ def _code(value: str) -> str:
     return f"`{value}`" if value else "-"
 
 
-def build_block(candidates: list[dict], components: list[dict]) -> str:
-    lines: list[str] = []
-    lines.append("### Verdicts, one per inventory candidate")
-    lines.append("")
-    lines.append("| # | id | verdict | proposed name | variant | the human's note |")
-    lines.append("|---|---|---|---|---|---|")
+def _candidate_rows(candidates: list[dict]) -> list[str]:
+    rows: list[str] = []
     for index, candidate in enumerate(candidates, start=1):
         names = " + ".join(_code(name) for name in expanded_names(candidate))
-        lines.append(
+        rows.append(
             "| {n} | `{id}` | {verdict} | {names} | {variant} | {note} |".format(
                 n=index,
                 id=candidate["id"],
@@ -256,9 +284,56 @@ def build_block(candidates: list[dict], components: list[dict]) -> str:
                 note=_cell(candidate["verdict_note"]),
             )
         )
+    return rows
+
+
+def _notes_cell(entry: dict) -> str:
+    notes = entry["notes"]
+    if not notes:
+        return "-"
+    if len(notes) == 1:
+        return notes[0][1]
+    return " ".join(f"`{cid}`: {note}" for cid, note in notes)
+
+
+def _contract_rows(entries: list[dict], with_notes: bool = False) -> list[str]:
+    rows: list[str] = []
+    for index, entry in enumerate(entries, start=1):
+        origin = f"`{entry['primary']}`"
+        for merged in entry["merged"]:
+            origin += f" + `{merged}`"
+        cells = [
+            str(index),
+            f"`{entry['name']}`",
+            origin,
+            entry["verdict"],
+            _cell(entry["variant"]),
+        ]
+        if with_notes:
+            cells.append(_notes_cell(entry))
+        rows.append("| " + " | ".join(cells) + " |")
+    return rows
+
+
+def _count(candidates: list[dict], verdict: str) -> int:
+    return sum(1 for candidate in candidates if candidate["verdict"] == verdict)
+
+
+def build_block(
+    components: list[dict],
+    derived_components: list[dict],
+    composites: list[dict],
+    derived_composites: list[dict],
+) -> str:
+    lines: list[str] = []
+    lines.append("### Verdicts, one per Phase 1 candidate")
+    lines.append("")
+    lines.append("| # | id | verdict | proposed name | variant | the human's note |")
+    lines.append("|---|---|---|---|---|---|")
+    lines.extend(_candidate_rows(components))
     lines.append("")
 
-    lines.append("### The derived Phase 2 contract: {n} components".format(n=len(components)))
+    lines.append("### The derived Phase 2 contract: {n} components".format(n=len(derived_components)))
     lines.append("")
     lines.append(
         "Derived from the verdicts above: splits expanded, merges collapsed into "
@@ -267,32 +342,47 @@ def build_block(candidates: list[dict], components: list[dict]) -> str:
     lines.append("")
     lines.append("| # | component | from | verdict | variant |")
     lines.append("|---|---|---|---|---|")
-    for index, entry in enumerate(components, start=1):
-        origin = f"`{entry['primary']}`"
-        for merged in entry["merged"]:
-            origin += f" + `{merged}`"
-        lines.append(
-            "| {n} | `{name}` | {origin} | {verdict} | {variant} |".format(
-                n=index,
-                name=entry["name"],
-                origin=origin,
-                verdict=entry["verdict"],
-                variant=_cell(entry["variant"]),
-            )
-        )
+    lines.extend(_contract_rows(derived_components))
     lines.append("")
 
-    def count(verdict: str) -> int:
-        return sum(1 for candidate in candidates if candidate["verdict"] == verdict)
+    lines.append("### Verdicts, one per Phase 2a composite")
+    lines.append("")
+    lines.append("| # | id | verdict | proposed name | variant | the human's note |")
+    lines.append("|---|---|---|---|---|---|")
+    lines.extend(_candidate_rows(composites))
+    lines.append("")
 
     lines.append(
-        "Coverage: {entries} inventory candidates, {components} components "
-        "({splits} split, {merges} merged, {drops} dropped).".format(
-            entries=len(candidates),
-            components=len(components),
-            splits=count("split"),
-            merges=count("merge"),
-            drops=count("drop"),
+        "### The derived Phase 2a composite contract: {n} composites".format(
+            n=len(derived_composites)
+        )
+    )
+    lines.append("")
+    lines.append(
+        "Derived from the composite verdicts above, the same way: splits expanded, "
+        "merges collapsed into the composite they name, drops excluded. None of "
+        "these names is one of the 15 Phase 1 components."
+    )
+    lines.append("")
+    lines.append("| # | composite | from | verdict | variant | the human's note |")
+    lines.append("|---|---|---|---|---|---|")
+    lines.extend(_contract_rows(derived_composites, with_notes=True))
+    lines.append("")
+
+    lines.append(
+        "Coverage: {ce} Phase 1 candidates, {cc} components "
+        "({cs} split, {cm} merged, {cd} dropped); {ae} Phase 2a composites, "
+        "{ac} composites ({as_} split, {am} merged, {ad} dropped).".format(
+            ce=len(components),
+            cc=len(derived_components),
+            cs=_count(components, "split"),
+            cm=_count(components, "merge"),
+            cd=_count(components, "drop"),
+            ae=len(composites),
+            ac=len(derived_composites),
+            as_=_count(composites, "split"),
+            am=_count(composites, "merge"),
+            ad=_count(composites, "drop"),
         )
     )
     return "\n".join(lines) + "\n"
@@ -319,8 +409,8 @@ def render_inventory(inventory: str, block: str) -> str:
     return inventory[: start + len(BEGIN)] + "\n\n" + block + "\n" + inventory[end:]
 
 
-def check(candidates: list[dict], block: str, inventory_path: Path) -> list[dict]:
-    components = validate(candidates)
+def check(candidates: list[dict], block: str, inventory_path: Path) -> tuple[list[dict], list[dict]]:
+    derived_components, derived_composites = validate(candidates)
     if not inventory_path.is_file():
         raise VerdictError(f"{inventory_path} does not exist")
     inventory = inventory_path.read_text(encoding="utf-8")
@@ -330,14 +420,14 @@ def check(candidates: list[dict], block: str, inventory_path: Path) -> list[dict
     for candidate in candidates:
         if f"`{candidate['id']}`" not in current:
             raise VerdictError(f"INVENTORY.md has no review row for {candidate['id']}")
-    for entry in components:
+    for entry in derived_components + derived_composites:
         if f"`{entry['name']}`" not in current:
             raise VerdictError(f"INVENTORY.md has no contract row for {entry['name']}")
     if current.strip() != block.strip():
         raise VerdictError(
             "INVENTORY.md review block is stale; run tools/verdicts.py and commit the result"
         )
-    return components
+    return derived_components, derived_composites
 
 
 def main(argv: list[str]) -> int:
@@ -358,31 +448,32 @@ def main(argv: list[str]) -> int:
 
     try:
         candidates = parse_registry(registry_path)
-        # The Phase 1 block is the component record; composites are a separate
-        # batch and stay out of it while they are pending.
+        # Two review batches, two contracts, one verdict vocabulary.
         components = [c for c in candidates if c["kind"] == "component"]
-        derived = validate(candidates)
-        block = build_block(components, derived)
+        composites = [c for c in candidates if c["kind"] == "composite"]
+        derived_components, derived_composites = validate(candidates)
+        block = build_block(components, derived_components, composites, derived_composites)
         if args.print_only:
             sys.stdout.write(block)
             return 0
         if args.check:
-            check(components, block, inventory_path)
+            check(candidates, block, inventory_path)
             print(
-                "ok: {n} components all carry a verdict, {m} composites ({p} pending), "
-                "{c} derived components, block current".format(
+                "ok: {n} components and {m} composites all carry a verdict; "
+                "{c} components and {k} composites derived; block current".format(
                     n=len(components),
-                    m=len(candidates) - len(components),
-                    p=sum(1 for c in candidates if c["kind"] == "composite" and c["verdict"] == PENDING),
-                    c=len(derived),
+                    m=len(composites),
+                    c=len(derived_components),
+                    k=len(derived_composites),
                 )
             )
             return 0
         inventory = inventory_path.read_text(encoding="utf-8")
         inventory_path.write_text(render_inventory(inventory, block), encoding="utf-8")
         print(
-            f"wrote {inventory_path.relative_to(root)} ({len(components)} verdicts, "
-            f"{len(derived)} components)"
+            f"wrote {inventory_path.relative_to(root)} ({len(components)} component verdicts, "
+            f"{len(composites)} composite verdicts, {len(derived_components)} components, "
+            f"{len(derived_composites)} composites)"
         )
         return 0
     except (VerdictError, ManifestError) as error:

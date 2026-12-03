@@ -570,8 +570,8 @@ enum GalleryRegistry {
             apiSketch: "DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default",
             kitSpecific: "Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.",
             portCost: "medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol",
-            verdict: "pending",
-            proposedName: "",
+            verdict: "adopt",
+            proposedName: "DeviceStatusSection",
             verdictNote: "",
             variant: "Syai statusSection",
             sources: [
@@ -611,9 +611,9 @@ enum GalleryRegistry {
             apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
             kitSpecific: "The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.",
             portCost: "medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol",
-            verdict: "pending",
-            proposedName: "",
-            verdictNote: "",
+            verdict: "adopt",
+            proposedName: "PumpManageSection",
+            verdictNote: "I like DanaKit (and Medtrum) best, plus the rule it implies, that a kit must be able to add or remove a setting without adjusting the component.",
             variant: "DanaKit",
             sources: [
                 GallerySource(
@@ -650,9 +650,9 @@ enum GalleryRegistry {
             apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
             kitSpecific: "The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.",
             portCost: "medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol",
-            verdict: "pending",
-            proposedName: "",
-            verdictNote: "",
+            verdict: "merge",
+            proposedName: "PumpManageSection",
+            verdictNote: "Omnipod's arrangement becomes a variant of the same component, not a component of its own.",
             variant: "OmnipodKit",
             sources: [
                 GallerySource(
@@ -688,9 +688,9 @@ enum GalleryRegistry {
             apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
             kitSpecific: "The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.",
             portCost: "medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol",
-            verdict: "pending",
-            proposedName: "",
-            verdictNote: "",
+            verdict: "merge",
+            proposedName: "PumpManageSection",
+            verdictNote: "Medtrum assembles it the way DanaKit does.",
             variant: "MedtrumKit",
             sources: [
                 GallerySource(
@@ -722,8 +722,8 @@ enum GalleryRegistry {
             apiSketch: "OnboardingWelcome(deviceImage: Image, deviceFallback: Image, title: Text, explanation: [Text], notice: DeviceNotice?, secondaryAction: DeviceAction?, primaryAction: DeviceAction, cancelAction: DeviceAction?) - both images required, non-optional, no default",
             kitSpecific: "The artwork and copy, whether the placement-guide affordance exists, and whether the screen offers a second way in such as the vendor app.",
             portCost: "low - the pieces are buttons and text; the kit keeps the copy and the artwork",
-            verdict: "pending",
-            proposedName: "",
+            verdict: "adopt",
+            proposedName: "OnboardingWelcome",
             verdictNote: "",
             variant: "Syai SyaiOnboardingView",
             sources: [
@@ -760,8 +760,8 @@ enum GalleryRegistry {
             apiSketch: "DevicePlacementGuide(steps: [DeviceGuideStep], heroImage: Image, heroFallback: Image, didFinish: () -> Void) with DeviceGuideStep(section:title:body:note:image:Image,fallback:Image) - both images required, non-optional, no default",
             kitSpecific: "Every illustration and the step copy, whether notes are boxed callouts or plain footnotes, and pager versus list.",
             portCost: "low - own primary button replaces ActionButtonStyle; the step data stays with the kit",
-            verdict: "pending",
-            proposedName: "",
+            verdict: "adopt",
+            proposedName: "PlacementGuide",
             verdictNote: "",
             variant: "G7 G7ApplyStepCard",
             sources: [
@@ -798,8 +798,8 @@ enum GalleryRegistry {
             apiSketch: "DeviceLoginScreen(providerImage: Image, providerFallback: Image, title: Text, fields: [DeviceCredentialField], options: [DeviceLoginOption], error: Text?, submit: DeviceAction, secondary: DeviceAction?, legal: Text?) - both images required, non-optional, no default",
             kitSpecific: "The provider mark, the copy about what happens to the password, whether a region picker exists, and whether the login is skippable.",
             portCost: "low - own primary button and spinner replace ActionButtonStyle and ActivityIndicator",
-            verdict: "pending",
-            proposedName: "",
+            verdict: "adopt",
+            proposedName: "LoginScreen",
             verdictNote: "",
             variant: "Syai SyaiLoginView",
             sources: [
@@ -829,8 +829,8 @@ enum GalleryRegistry {
             apiSketch: "DeviceAccountSection(providerImage: Image, providerFallback: Image, identity: [DeviceKeyValue], session: DeviceSessionState, lockout: DeviceNotice?, sharing: [DeviceShareRow], signOut: DeviceAction, footnote: Text?) - both images required, non-optional, no default",
             kitSpecific: "The provider, the sharing tiers, the upload-status vocabulary and the sign-out consequences copy.",
             portCost: "low - the rows exist; the section needs GuidanceColors and the account and sharing models behind a protocol",
-            verdict: "pending",
-            proposedName: "",
+            verdict: "adopt",
+            proposedName: "AccountSection",
             verdictNote: "",
             variant: "Syai SyaiAccountView",
             sources: [
