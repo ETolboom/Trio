@@ -377,6 +377,9 @@ extension Notification.Name {
                         .onOpenURL(perform: handleURL)
                 }
             }
+            // The single seam between TesseraUI and the app: its three environment
+            // values, injected once here. See Trio/Sources/UI/TesseraShim.swift.
+            .tesseraEnvironment(resolver: resolver)
             // Global upper bound on Dynamic Type: keep accessibility scaling but stop before the
             // extreme sizes that shatter dense layouts. Fragile screens cap tighter (see Home, Statistics).
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
