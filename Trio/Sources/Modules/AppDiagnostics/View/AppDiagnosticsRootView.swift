@@ -62,6 +62,10 @@ extension AppDiagnostics {
                 Section {
                     NavigationLink("What's sent") { TelemetryPreviewView() }
                     NavigationLink("Privacy details") { TelemetryPrivacyView() }
+                    // Demo surface: the TesseraUI device status composite with
+                    // SyaiKit-shaped data. Deleted when the kits adopt the
+                    // components in place.
+                    NavigationLink("TesseraUI demo") { TesseraDemoScreen() }
                 }.listRowBackground(Color.chart)
 
                 Section {

@@ -3,6 +3,7 @@ import LoopKitUI
 import SwiftUI
 import Swinject
 import TesseraUI
+import UIKit
 
 // TEMPORARY SHIM - delete this file when the kits stop importing LoopKitUI.
 //
@@ -127,5 +128,161 @@ private extension GlucoseUnits {
     /// The app's glucose unit, as LoopKit names it.
     var loopUnit: LoopUnit {
         self == .mgdL ? .milligramsPerDeciliter : .millimolesPerLiter
+    }
+}
+
+// MARK: - Demo surface
+
+// Everything below renders TesseraUI's real components with SyaiKit-shaped data,
+// for the diagnostics screen (`TesseraDemoScreen`). It is a demo, not a feature:
+// it is deleted when the kits adopt the components in place. It lives in this
+// file because this file is the only TesseraUI importer while the shim is in
+// place, and the shim's gate counts importers.
+
+/// SyaiKit's own device artwork, and the fallback the composite requires.
+enum SyaiDeviceArtwork {
+    /// The sensor illustration from SyaiKitUI's bundle - the same asset Trio's
+    /// device catalog shows for the Syai Ultra sensor, found the same way.
+    static var artwork: Image {
+        guard
+            let bundle = Bundle(identifier: "org.loopkit.SyaiKitUI"),
+            let image = UIImage(named: "sensor", in: bundle, compatibleWith: nil)
+        else { return fallback }
+        return Image(uiImage: image)
+    }
+
+    /// The required fallback. A symbol, so it resolves in every build.
+    static var fallback: Image {
+        Image(systemName: "dot.radiowaves.left.and.right")
+    }
+}
+
+/// Three real `DeviceStatusSection`s: every slot filled, the destructive slot,
+/// and no slots at all. The third one also passes the fallback as `deviceImage`,
+/// which is what a kit whose bundle lacks the artwork does - the required
+/// artwork rule, exercised rather than described.
+struct DeviceStatusSectionGallery: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            specimen("Healthy sensor, every slot filled") {
+                DeviceStatusSection(
+                    status: DeviceStatus(
+                        vital: .neutral,
+                        severity: .acceptable,
+                        icon: "checkmark.circle.fill",
+                        title: String(localized: "Sensor OK", comment: "Syai status: sensor ok"),
+                        message: String(
+                            localized: "Your sensor is functioning normally.",
+                            comment: "Syai status: sensor ok message"
+                        )
+                    ),
+                    deviceImage: SyaiDeviceArtwork.artwork,
+                    deviceFallback: SyaiDeviceArtwork.fallback,
+                    lifecycle: DeviceSlot {
+                        SessionLifecycleRow(
+                            caption: String(localized: "Sensor expires in:", comment: "Syai lifecycle caption"),
+                            value: "9",
+                            unit: String(localized: "days", comment: "Syai lifecycle unit"),
+                            detail: String(localized: "3 hrs", comment: "Syai lifecycle detail"),
+                            progress: 0.72
+                        )
+                    },
+                    notices: [
+                        DeviceNotice(
+                            id: "official-app",
+                            kind: .warning,
+                            title: String(localized: "Close the Syai App", comment: "Syai notice: official app"),
+                            message: String(
+                                localized: "Trio can't reach this sensor yet. It can only talk to one app at a time, so force-quit the official Syai app to let Trio connect.",
+                                comment: "Syai notice: official app message"
+                            )
+                        )
+                    ]
+                )
+            }
+
+            specimen("Expired sensor, the destructive slot") {
+                DeviceStatusSection(
+                    status: DeviceStatus(
+                        vital: .expired,
+                        severity: .critical,
+                        icon: "exclamationmark.triangle.fill",
+                        title: String(localized: "Sensor Expired", comment: "Syai status: sensor expired"),
+                        message: String(
+                            localized: "Your sensor has expired. Start a new one as soon as possible.",
+                            comment: "Syai status: sensor expired message"
+                        )
+                    ),
+                    deviceImage: SyaiDeviceArtwork.artwork,
+                    deviceFallback: SyaiDeviceArtwork.fallback,
+                    lifecycle: DeviceSlot {
+                        SessionLifecycleRow(
+                            caption: String(localized: "Session ended:", comment: "Syai lifecycle caption"),
+                            value: "2",
+                            unit: String(localized: "hrs", comment: "Syai lifecycle unit"),
+                            detail: String(localized: "ago", comment: "Syai lifecycle detail"),
+                            progress: 0
+                        )
+                    },
+                    endAction: {},
+                    endActionTitle: String(localized: "End Sensor", comment: "Syai end sensor action")
+                )
+            }
+
+            specimen("No slots, and a kit with no artwork") {
+                DeviceStatusSection(
+                    status: DeviceStatus(
+                        vital: .neutral,
+                        severity: .acceptable,
+                        icon: "plus.circle",
+                        title: String(localized: "No Sensor", comment: "Syai status: no sensor"),
+                        message: String(
+                            localized: "Pair a new sensor to start receiving readings.",
+                            comment: "Syai status: no sensor message"
+                        )
+                    ),
+                    deviceImage: SyaiDeviceArtwork.fallback,
+                    deviceFallback: SyaiDeviceArtwork.fallback
+                )
+            }
+        }
+    }
+
+    private func specimen(_ caption: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: caption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            content()
+        }
+    }
+}
+
+/// The lifecycle slot's content: the caption, the big number and its unit, and
+/// the session's progress. Syai's own shape, reduced to the one row.
+private struct SessionLifecycleRow: View {
+    let caption: String
+    let value: String
+    let unit: String
+    let detail: String
+    let progress: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+                Text(verbatim: caption)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Text(verbatim: value)
+                    .font(.title)
+                    .fontWeight(.heavy)
+                Text(verbatim: unit)
+                    .foregroundStyle(.secondary)
+                Text(verbatim: detail)
+                    .foregroundStyle(.secondary)
+            }
+            ProgressView(value: progress)
+                .scaleEffect(x: 1, y: 2, anchor: .center)
+        }
     }
 }
