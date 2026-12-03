@@ -411,9 +411,10 @@ extension DeviceCatalog {
         CGMCatalogEntry(
             .managed(SibionicsCGMManager.self, id: "SibionicsCGMManager"),
             manufacturer: .sibionics,
-            name: "Sibionics GS3",
-            // The kit ships no artwork yet, so the row falls back to its glyph.
-            icon: .none
+            name: "Sibionics",
+            // One manager for both lines: the generation is chosen first in its onboarding.
+            supportedModels: ["GS1 Eco", "GS3"],
+            icon: .uiBundle(identifier: "org.loopkit.SibionicsKitUI", asset: "sensor")
         ),
 
         CGMCatalogEntry(.native(.nightscout), manufacturer: .otherSources, icon: .trio(asset: "owl")),
