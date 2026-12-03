@@ -55,6 +55,13 @@ struct GalleryCandidate: Identifiable {
     let variant: String
     let sources: [GallerySource]
     let loopKitSymbols: [GalleryLoopKitSymbol]
+    /// `component` for a Phase 1 entry, `composite` for a Phase 2a composition.
+    /// The 15-component contract is derived from components only, so a
+    /// composite can be `pending` without touching the reviewed list.
+    var kind: String = "component"
+    /// The Phase 2a area a composite belongs to: status, manage, onboarding or
+    /// account. Empty for a component.
+    var area: String = ""
 }
 
 /// The Phase 1 UI inventory: the 16 approved candidates, as data.
@@ -551,8 +558,60 @@ enum GalleryRegistry {
                 GallerySource(path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift", symbol: "RoundedRectangle")
             ],
             loopKitSymbols: []
+        ),
+        GalleryCandidate(
+            id: "composite-sensor-status-section",
+            title: "Sensor status section (hero, lifecycle, status, notices, end action)",
+            tier: .b,
+            whatItIs: "One settings section that places a device hero image, the lifecycle countdown, the status row, conditional notices and a destructive end action; Syai statusSection is the shape, with G7 sensorCard plus sensorSection, Omnipod pod status with reservoir and Medtrum patchLifecycle as the equivalents.",
+            apiSketch: "DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default",
+            kitSpecific: "Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "Syai statusSection",
+            sources: [
+                GallerySource(
+                    path: "SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift",
+                    symbol: "statusSection"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift",
+                    symbol: "sensorCard"
+                ),
+                GallerySource(
+                    path: "G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift",
+                    symbol: "sensorSection"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "reservoirStatus"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "patchLifecycle"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "status"
         )
     ]
+
+    /// The Phase 1 entries: the only ones the 15-component contract derives
+    /// from. tools/verdicts.py applies the same filter to the registry text.
+    static var components: [GalleryCandidate] {
+        candidates.filter { $0.kind == "component" }
+    }
+
+    /// The Phase 2a composition candidates, registered beside the components
+    /// and reviewed as a separate batch.
+    static var composites: [GalleryCandidate] {
+        candidates.filter { $0.kind == "composite" }
+    }
 
     static func candidate(_ id: String) -> GalleryCandidate? {
         candidates.first { $0.id == id }

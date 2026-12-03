@@ -16,7 +16,12 @@ between two markers. It is generated, never hand-edited, so it cannot rot.
   * a candidate has no manifest row,
   * a declared LoopKit/LoopKitUI symbol is not found in the cited sources,
   * the manifest block in INVENTORY.md is stale or absent, or
-  * the registry does not parse into the expected 17 candidates.
+  * the registry does not parse into the expected 17 components.
+
+The Phase 2a composites are registered in the same array with `kind:
+"composite"`, but this manifest is the Phase 1 review record, so the block and
+the 17-component count cover components only. Their sources are still checked
+for existence.
 
 No timestamps, no environment data: two runs on the same tree produce the
 same bytes.
@@ -87,6 +92,13 @@ def _field(block: str, name: str) -> str:
     return match.group(1)
 
 
+def _optional_field(block: str, name: str, default: str) -> str:
+    """A string field that older entries do not carry, with a default."""
+    field_re = re.compile(r'^\s*' + re.escape(name) + r':\s*"([^"]*)"\s*,?\s*$', re.MULTILINE)
+    match = field_re.search(block)
+    return match.group(1) if match else default
+
+
 def parse_registry(path: Path) -> list[dict]:
     """Every candidate as a dict, including its review verdict fields."""
     # Comments are stripped first: doc comments mention GalleryCandidate(...)
@@ -117,6 +129,10 @@ def parse_registry(path: Path) -> list[dict]:
                 "proposed_name": _field(block, "proposedName"),
                 "verdict_note": _field(block, "verdictNote"),
                 "variant": _field(block, "variant"),
+                # Phase 2a metadata: components default to kind component and
+                # carry no area, so the 17 reviewed entries stay as written.
+                "kind": _optional_field(block, "kind", "component"),
+                "area": _optional_field(block, "area", ""),
                 "sources": [
                     {"path": p, "symbol": s} for p, s in SOURCE_RE.findall(block)
                 ],
@@ -129,10 +145,17 @@ def parse_registry(path: Path) -> list[dict]:
     ids = [c["id"] for c in candidates]
     if len(set(ids)) != len(ids):
         raise ManifestError("duplicate candidate id in GalleryRegistry.swift")
-    if len(candidates) != EXPECTED_CANDIDATES:
+    components = [c for c in candidates if c["kind"] == "component"]
+    if len(components) != EXPECTED_CANDIDATES:
         raise ManifestError(
-            f"registry holds {len(candidates)} candidates, expected {EXPECTED_CANDIDATES}"
+            f"registry holds {len(components)} components, expected {EXPECTED_CANDIDATES}"
         )
+    for candidate in candidates:
+        if candidate["kind"] not in ("component", "composite"):
+            raise ManifestError(
+                f"{candidate['id']} has unknown kind {candidate['kind']!r}; "
+                "expected component or composite"
+            )
     return candidates
 
 
@@ -357,22 +380,32 @@ def main(argv: list[str]) -> int:
 
     try:
         candidates = parse_registry(registry_path)
-        manifest = build_manifest(candidates, root)
+        # Composite sources are cited too, so a missing one fails here even
+        # though the Phase 1 block below lists components only.
+        for candidate in candidates:
+            for source in candidate["sources"]:
+                if not (root / source["path"]).is_file():
+                    raise ManifestError(
+                        f"{candidate['id']} cites a missing source: {source['path']}"
+                    )
+        components = [c for c in candidates if c["kind"] == "component"]
+        manifest = build_manifest(components, root)
         if args.print_only:
             sys.stdout.write(manifest)
             return 0
         if args.check:
-            check(candidates, manifest, inventory_path)
+            check(components, manifest, inventory_path)
             print(
-                "ok: {n} candidates, {p} cited sources present, manifest current".format(
-                    n=len(candidates),
+                "ok: {n} components ({m} composites), {p} cited sources present, manifest current".format(
+                    n=len(components),
+                    m=len(candidates) - len(components),
                     p=len({s['path'] for c in candidates for s in c['sources']}),
                 )
             )
             return 0
         inventory = inventory_path.read_text(encoding="utf-8")
         inventory_path.write_text(render_inventory(inventory, manifest), encoding="utf-8")
-        print(f"wrote {inventory_path.relative_to(root)} ({len(candidates)} candidates)")
+        print(f"wrote {inventory_path.relative_to(root)} ({len(components)} components)")
         return 0
     except ManifestError as error:
         print(f"error: {error}", file=sys.stderr)

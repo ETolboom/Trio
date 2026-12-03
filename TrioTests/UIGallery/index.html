@@ -43,12 +43,13 @@ ul.sources li { margin: 2px 0; }
 .verdict-keep-local { background: color-mix(in srgb, #7a7a7a 26%, transparent); }
 .verdict-merge, .verdict-split { background: color-mix(in srgb, #3b7dd8 26%, transparent); }
 .verdict-drop { background: color-mix(in srgb, #c0453f 26%, transparent); }
+.verdict-pending { background: color-mix(in srgb, #8a6fd8 26%, transparent); }
 .muted { color: GrayText; }
 </style>
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">17 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>.</p>
+<p class="lede">18 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -70,6 +71,7 @@ ul.sources li { margin: 2px 0; }
 <tr><td>15</td><td><a href="#c-reservoir"><code>reservoir</code></a></td><td><span class="tier tier-a">A</span></td><td>Reservoir gauge</td><td>3</td><td><code>LocalizedString</code></td><td>free - only the LocalizedString helper; the gauge itself is art</td><td data-diffing="verdict-summary-reservoir"><code>ReservoirGauge</code><br><span class="verdict-tag verdict-adopt-changes">adopt-with-changes</span></td></tr>
 <tr><td>16</td><td><a href="#c-setup-complete"><code>setup-complete</code></a></td><td><span class="tier tier-a">A</span></td><td>Setup complete</td><td>3</td><td><code>appName</code>, <code>actionButtonStyle</code></td><td>low - appName plus the action button style</td><td data-diffing="verdict-summary-setup-complete"><code>SetupComplete</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
 <tr><td>17</td><td><a href="#c-card"><code>card</code></a></td><td><span class="tier tier-a">A</span></td><td>Card container</td><td>3</td><td>none</td><td>free - plain SwiftUI shapes</td><td data-diffing="verdict-summary-card"><span class="muted">no component</span><br><span class="verdict-tag verdict-drop">drop</span></td></tr>
+<tr><td>18</td><td><a href="#c-composite-sensor-status-section"><code>composite-sensor-status-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td><code>guidanceColors</code></td><td>medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol</td><td data-diffing="verdict-summary-composite-sensor-status-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 </tbody>
 </table>
 <section class="candidate" id="c-lifecycle-bar" data-diffing="lifecycle-bar">
@@ -766,6 +768,48 @@ ul.sources li { margin: 2px 0; }
 <dd><span class="muted">no single kit won</span></dd>
 <dt>Review note</dt>
 <dd>a section with three rows, not its own component</dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-sensor-status-section" data-diffing="composite-sensor-status-section">
+<h2><code>composite-sensor-status-section</code> - Sensor status section (hero, lifecycle, status, notices, end action) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 5</p>
+<ul class="sources">
+<li><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift</code> (statusSection)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift</code> (sensorCard)</li>
+<li><code>G7SensorKit/G7SensorKitUI/Views/G7SettingsView.swift</code> (sensorSection)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (reservoirStatus)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (patchLifecycle)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-sensor-status-section.light.png" alt="composite-sensor-status-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-sensor-status-section.dark.png" alt="composite-sensor-status-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>One settings section that places a device hero image, the lifecycle countdown, the status row, conditional notices and a destructive end action; Syai statusSection is the shape, with G7 sensorCard plus sensorSection, Omnipod pod status with reservoir and Medtrum patchLifecycle as the equivalents.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>DeviceStatusSection(deviceImage: Image, deviceFallback: Image, lifecycle: DeviceLifecycle, status: DeviceStatus, notices: [DeviceNotice], endAction: DeviceAction?) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>Colour thresholds, warmup and expiry copy, remaining-time formatting, image height, and which notices a kit can raise.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:83</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:88</code>, <code>SyaiKit/SyaiKitUI/Views/Settings/SyaiSettingsView+Status.swift:96</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-sensor-status-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>Syai statusSection</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
 </dl>
 </div>
 </section>

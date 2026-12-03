@@ -85,6 +85,7 @@ ul.sources li { margin: 2px 0; }
 .verdict-keep-local { background: color-mix(in srgb, #7a7a7a 26%, transparent); }
 .verdict-merge, .verdict-split { background: color-mix(in srgb, #3b7dd8 26%, transparent); }
 .verdict-drop { background: color-mix(in srgb, #c0453f 26%, transparent); }
+.verdict-pending { background: color-mix(in srgb, #8a6fd8 26%, transparent); }
 .muted { color: GrayText; }
 """
 
@@ -96,6 +97,7 @@ VERDICT_CLASS = {
     "merge": "merge",
     "split": "split",
     "drop": "drop",
+    "pending": "pending",
 }
 
 
@@ -110,6 +112,8 @@ def verdict_tag(verdict: str) -> str:
 
 def component_label(candidate: dict) -> str:
     """The component(s) Phase 2 builds from a candidate; a drop builds none."""
+    if candidate["kind"] == "composite":
+        return '<span class="muted">composite - outside the 15-component contract</span>'
     names = expanded_names(candidate)
     if not names:
         return '<span class="muted">no component</span>'
@@ -139,7 +143,9 @@ def render(candidates: list[dict], root: Path) -> str:
         "<code>GalleryRegistry.swift</code>; do not edit by hand. "
         "Each candidate carries the human's recorded verdict and the component "
         "Phase 2 builds from it; the same verdicts generate the contract in "
-        "<code>INVENTORY.md</code>."
+        "<code>INVENTORY.md</code>. The Phase 2a composites are registered beside "
+        "the reviewed components and stay <code>pending</code> until the review "
+        "records a verdict for them."
         "</p>"
     )
 
@@ -294,8 +300,9 @@ def main(argv: list[str]) -> int:
             return 0
         if args.check:
             check(candidates, page, index_path, root)
+            pending = sum(1 for c in candidates if c["verdict"] == "pending")
             print(
-                f"ok: {len(candidates)} candidate sections with verdicts, "
+                f"ok: {len(candidates)} candidate sections ({pending} pending), "
                 "snapshots present, no external URLs"
             )
             return 0
