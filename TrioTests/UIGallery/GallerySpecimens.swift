@@ -75,6 +75,15 @@ extension GalleryRegistry {
         },
         GallerySpecimen(id: "composite-sensor-status-section", tier: .b) {
             SensorStatusSectionSpecimen()
+        },
+        GallerySpecimen(id: "composite-pump-manage-section", tier: .b) {
+            DanaPumpManageSpecimen()
+        },
+        GallerySpecimen(id: "composite-omnipod-manage-section", tier: .b) {
+            OmniPumpManageSpecimen()
+        },
+        GallerySpecimen(id: "composite-medtrum-manage-section", tier: .b) {
+            MedtrumPumpManageSpecimen()
         }
     ]
 }

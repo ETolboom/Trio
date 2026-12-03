@@ -598,6 +598,114 @@ enum GalleryRegistry {
             ],
             kind: "composite",
             area: "status"
+        ),
+        GalleryCandidate(
+            id: "composite-pump-manage-section",
+            title: "Pump management section (DanaKit: summary, card grid, sync, configuration)",
+            tier: .b,
+            whatItIs: "The pump settings screen's manage composition in DanaKit's shape: the pump image and delivery/reservoir summary, the two-column action card grid with the temp basal affordance, the sync row and the configuration rows, in that order.",
+            apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
+            kitSpecific: "The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "DanaKit",
+            sources: [
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "pumpManagementActionCard"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "reservoirStatus"
+                ),
+                GallerySource(
+                    path: "DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift",
+                    symbol: "deliveryStatus"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "manage"
+        ),
+        GalleryCandidate(
+            id: "composite-omnipod-manage-section",
+            title: "Pump management section (OmnipodKit: summary, action rows, configuration)",
+            tier: .b,
+            whatItIs: "The same manage composition as composite-pump-manage-section, in OmnipodKit's shape: the Pod image with the delivery and reservoir summary, then an Actions section of plain rows, then Configuration rows. No card grid.",
+            apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
+            kitSpecific: "The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "OmnipodKit",
+            sources: [
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "reservoir"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "suspendResumeRow"
+                ),
+                GallerySource(
+                    path: "OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift",
+                    symbol: "manualTempBasalRow"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "ActivityIndicator", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "manage"
+        ),
+        GalleryCandidate(
+            id: "composite-medtrum-manage-section",
+            title: "Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)",
+            tier: .b,
+            whatItIs: "The same manage composition as composite-pump-manage-section, in MedtrumKit's shape: the pump image with the patch lifecycle, the delivery and reservoir pair, then the actions and the sync and status rows in one section, then Configuration.",
+            apiSketch: "PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default",
+            kitSpecific: "The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.",
+            portCost: "medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol",
+            verdict: "pending",
+            proposedName: "",
+            verdictNote: "",
+            variant: "MedtrumKit",
+            sources: [
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "body"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "patchLifecycle"
+                ),
+                GallerySource(
+                    path: "MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift",
+                    symbol: "reservoirStatus"
+                )
+            ],
+            loopKitSymbols: [
+                GalleryLoopKitSymbol(name: "guidanceColors", module: "LoopKitUI"),
+                GalleryLoopKitSymbol(name: "insulinTintColor", module: "LoopKitUI")
+            ],
+            kind: "composite",
+            area: "manage"
         )
     ]
 

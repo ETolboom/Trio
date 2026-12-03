@@ -56,7 +56,7 @@ narrow: the kit keeps its copy, colours and thresholds, and passes them in.
 | area | candidates | ids |
 |---|---|---|
 | status | 1 | `composite-sensor-status-section` |
-| manage | 1 | `composite-pump-manage-section` |
+| manage | 1 (registered as 3 kit shapes) | `composite-pump-manage-section` (DanaKit), `composite-omnipod-manage-section`, `composite-medtrum-manage-section` |
 | onboarding | 2 | `composite-onboarding-welcome`, `composite-placement-guide` |
 | account | 2 | `composite-login`, `composite-account-section` |
 | other | 0 | — |
@@ -66,6 +66,12 @@ No real candidate failed to fit the four named areas, so no `other` area was
 added. The two account candidates are the ones the review named: the login
 screen is `composite-login`, and the post-login account surface is
 `composite-account-section`.
+
+The manage count is the survey's, not the registry's: the one composition is
+registered once per kit shape because snapshots are keyed by candidate id, so
+`composite-pump-manage-section` is DanaKit's assembly and the other two ids are
+OmnipodKit's and MedtrumKit's assemblies of the same four pieces. They are one
+candidate in the survey and three entries in the registry, by design.
 
 | id | area | title | kits with evidence |
 |---|---|---|---|
@@ -189,8 +195,10 @@ screen is `composite-login`, and the post-login account surface is
 - **Stays kit-specific:** pump artwork and hero height, which configuration rows
   exist, the temp-basal rate limits, the disconnect-reminder options, and the
   alert and beep vocabularies.
-- **Rendered by:** `manage-area`; snapshots `composite-pump-manage-section.light.png`
-  and `.dark.png` (one per kit shape if the area unit renders more than one).
+- **Rendered by:** `manage-area` as three registered kit shapes:
+  `composite-pump-manage-section` (DanaKit), `composite-omnipod-manage-section`
+  and `composite-medtrum-manage-section`, each with its own light and dark
+  snapshot.
 
 ---
 
@@ -435,7 +443,8 @@ Ids are review keys: do not rename them, and snapshot names are
 `__Snapshots__/<id>.light.png` / `.dark.png`.
 
 - `status-area`: `composite-sensor-status-section`
-- `manage-area`: `composite-pump-manage-section`
+- `manage-area`: `composite-pump-manage-section` (DanaKit),
+  `composite-omnipod-manage-section`, `composite-medtrum-manage-section`
 - `onboarding-area`: `composite-onboarding-welcome`, `composite-placement-guide`
 - `account-area`: `composite-login`, `composite-account-section`
 

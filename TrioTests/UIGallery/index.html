@@ -49,7 +49,7 @@ ul.sources li { margin: 2px 0; }
 </head>
 <body>
 <h1>Phase 1 UI gallery</h1>
-<p class="lede">18 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
+<p class="lede">21 candidates from the CGM and pump kits, rendered light and dark by <code>TrioTests/UIGallery/GalleryIndexTests</code>. Generated from <code>GalleryRegistry.swift</code>; do not edit by hand. Each candidate carries the human's recorded verdict and the component Phase 2 builds from it; the same verdicts generate the contract in <code>INVENTORY.md</code>. The Phase 2a composites are registered beside the reviewed components and stay <code>pending</code> until the review records a verdict for them.</p>
 <h2>Summary</h2>
 <table>
 <thead><tr><th>#</th><th>id</th><th>tier</th><th>title</th><th>sources</th><th>LoopKit/LoopKitUI</th><th>port cost</th><th>verdict</th></tr></thead>
@@ -72,6 +72,9 @@ ul.sources li { margin: 2px 0; }
 <tr><td>16</td><td><a href="#c-setup-complete"><code>setup-complete</code></a></td><td><span class="tier tier-a">A</span></td><td>Setup complete</td><td>3</td><td><code>appName</code>, <code>actionButtonStyle</code></td><td>low - appName plus the action button style</td><td data-diffing="verdict-summary-setup-complete"><code>SetupComplete</code><br><span class="verdict-tag verdict-adopt">adopt</span></td></tr>
 <tr><td>17</td><td><a href="#c-card"><code>card</code></a></td><td><span class="tier tier-a">A</span></td><td>Card container</td><td>3</td><td>none</td><td>free - plain SwiftUI shapes</td><td data-diffing="verdict-summary-card"><span class="muted">no component</span><br><span class="verdict-tag verdict-drop">drop</span></td></tr>
 <tr><td>18</td><td><a href="#c-composite-sensor-status-section"><code>composite-sensor-status-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Sensor status section (hero, lifecycle, status, notices, end action)</td><td>5</td><td><code>guidanceColors</code></td><td>medium - the pieces exist; the section needs GuidanceColors and each kit status model behind a protocol</td><td data-diffing="verdict-summary-composite-sensor-status-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>19</td><td><a href="#c-composite-pump-manage-section"><code>composite-pump-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (DanaKit: summary, card grid, sync, configuration)</td><td>4</td><td><code>guidanceColors</code>, <code>insulinTintColor</code>, <code>ActivityIndicator</code></td><td>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol</td><td data-diffing="verdict-summary-composite-pump-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>20</td><td><a href="#c-composite-omnipod-manage-section"><code>composite-omnipod-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (OmnipodKit: summary, action rows, configuration)</td><td>4</td><td><code>guidanceColors</code>, <code>ActivityIndicator</code></td><td>medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol</td><td data-diffing="verdict-summary-composite-omnipod-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
+<tr><td>21</td><td><a href="#c-composite-medtrum-manage-section"><code>composite-medtrum-manage-section</code></a></td><td><span class="tier tier-b">B</span></td><td>Pump management section (MedtrumKit: patch lifecycle, action rows, configuration)</td><td>3</td><td><code>guidanceColors</code>, <code>insulinTintColor</code></td><td>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</td><td data-diffing="verdict-summary-composite-medtrum-manage-section"><span class="muted">composite - outside the 15-component contract</span><br><span class="verdict-tag verdict-pending">pending</span></td></tr>
 </tbody>
 </table>
 <section class="candidate" id="c-lifecycle-bar" data-diffing="lifecycle-bar">
@@ -808,6 +811,132 @@ ul.sources li { margin: 2px 0; }
 <dl>
 <dt>Variant</dt>
 <dd>Syai statusSection</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-pump-manage-section" data-diffing="composite-pump-manage-section">
+<h2><code>composite-pump-manage-section</code> - Pump management section (DanaKit: summary, card grid, sync, configuration) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 4</p>
+<ul class="sources">
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (body)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (pumpManagementActionCard)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (reservoirStatus)</li>
+<li><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift</code> (deliveryStatus)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-pump-manage-section.light.png" alt="composite-pump-manage-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-pump-manage-section.dark.png" alt="composite-pump-manage-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The pump settings screen&#x27;s manage composition in DanaKit&#x27;s shape: the pump image and delivery/reservoir summary, the two-column action card grid with the temp basal affordance, the sync row and the configuration rows, in that order.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The action layout (Dana grid, Omnipod and Medtrum rows), the pump artwork, which sync and configuration rows exist, and the temp basal limits.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and each kit reservoir and delivery model behind a protocol</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:7</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:210</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:483</code></td><td>3</td></tr>
+<tr><td><code>insulinTintColor</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:9</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:655</code></td><td>2</td></tr>
+<tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:265</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:280</code>, <code>DanaKit/DanaKitUI/Views/Settings/DanaKitSettingsView.swift:293</code></td><td>3</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-pump-manage-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>DanaKit</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-omnipod-manage-section" data-diffing="composite-omnipod-manage-section">
+<h2><code>composite-omnipod-manage-section</code> - Pump management section (OmnipodKit: summary, action rows, configuration) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 4</p>
+<ul class="sources">
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (body)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (reservoir)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (suspendResumeRow)</li>
+<li><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift</code> (manualTempBasalRow)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-omnipod-manage-section.light.png" alt="composite-omnipod-manage-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-omnipod-manage-section.dark.png" alt="composite-omnipod-manage-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The same manage composition as composite-pump-manage-section, in OmnipodKit&#x27;s shape: the Pod image with the delivery and reservoir summary, then an Actions section of plain rows, then Configuration rows. No card grid.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The Pod artwork and reservoir mask, the row-shaped actions, the pod lifecycle actions and the configuration rows.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors and the pod delivery and reservoir models behind a protocol</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift:40</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift:76</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift:95</code></td><td>3</td></tr>
+<tr><td><code>ActivityIndicator</code></td><td>LoopKitUI</td><td><code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift:252</code>, <code>OmnipodKit/OmnipodKit/PumpManagerUI/Views/OmniSettingsView.swift:637</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-omnipod-manage-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>OmnipodKit</dd>
+<dt>Review note</dt>
+<dd><span class="muted">no note</span></dd>
+</dl>
+</div>
+</section>
+<section class="candidate" id="c-composite-medtrum-manage-section" data-diffing="composite-medtrum-manage-section">
+<h2><code>composite-medtrum-manage-section</code> - Pump management section (MedtrumKit: patch lifecycle, action rows, configuration) <span class="tier tier-b">Tier B</span></h2>
+<p>Source files: 3</p>
+<ul class="sources">
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (body)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (patchLifecycle)</li>
+<li><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift</code> (reservoirStatus)</li>
+</ul>
+<div class="shots">
+<figure><img src="__Snapshots__/composite-medtrum-manage-section.light.png" alt="composite-medtrum-manage-section in light"><figcaption>light</figcaption></figure>
+<figure><img src="__Snapshots__/composite-medtrum-manage-section.dark.png" alt="composite-medtrum-manage-section in dark"><figcaption>dark</figcaption></figure>
+</div>
+<dl>
+<dt>What it is</dt>
+<dd>The same manage composition as composite-pump-manage-section, in MedtrumKit&#x27;s shape: the pump image with the patch lifecycle, the delivery and reservoir pair, then the actions and the sync and status rows in one section, then Configuration.</dd>
+<dt>API sketch (what genericizing would change)</dt>
+<dd><code>PumpManageSection(deviceImage: Image, deviceFallback: Image, summary: PumpSummary, lifecycle: DeviceLifecycle?, actions: [PumpAction], sync: PumpSyncRow, configuration: [PumpConfigRow], actionLayout: PumpActionLayout) - both images required, non-optional, no default</code></dd>
+<dt>Stays kit-specific</dt>
+<dd>The patch artwork and reservoir gauge, the patch lifecycle line above the summary, and which sync and status rows the kit has.</dd>
+<dt>Port cost</dt>
+<dd>medium - the pieces exist; the section needs GuidanceColors, insulinTintColor and the patch lifecycle model behind a protocol</dd>
+</dl>
+<h3>LoopKit / LoopKitUI to shed</h3>
+<table>
+<thead><tr><th>Symbol</th><th>Module</th><th>Evidence</th><th>Hits</th></tr></thead>
+<tbody>
+<tr><td><code>guidanceColors</code></td><td>LoopKitUI</td><td><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift:12</code>, <code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift:443</code>, <code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift:446</code></td><td>3</td></tr>
+<tr><td><code>insulinTintColor</code></td><td>LoopKitUI</td><td><code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift:11</code>, <code>MedtrumKit/MedtrumKitUI/Views/Settings/MedtrumKitSettings.swift:669</code></td><td>2</td></tr>
+</tbody>
+</table>
+<div class="verdict" data-diffing="verdict-composite-medtrum-manage-section">
+<h3>Verdict</h3>
+<p><span class="verdict-tag verdict-pending">pending</span> <span class="muted">composite - outside the 15-component contract</span></p>
+<dl>
+<dt>Variant</dt>
+<dd>MedtrumKit</dd>
 <dt>Review note</dt>
 <dd><span class="muted">no note</span></dd>
 </dl>
