@@ -20,11 +20,16 @@ import UIKit
 
 // MARK: - Severity
 
-/// LoopKitUI's `GuidanceColors` is TesseraUI's severity palette: the same three
-/// roles, carrying the same three colours.
+/// LoopKitUI's `GuidanceColors` is TesseraUI's severity palette for its three
+/// roles. `GuidanceColors` has no neutral or positive role, so those two take
+/// the colours the kits used directly: secondary and green.
 extension GuidanceColors: @retroactive SeverityPalette {
     public func color(for severity: DeviceSeverity) -> Color {
         switch severity {
+        case .neutral:
+            return .secondary
+        case .positive:
+            return .green
         case .acceptable:
             return acceptable
         case .warning:
