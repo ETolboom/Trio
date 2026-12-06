@@ -482,8 +482,6 @@ private enum G6Fixture {
         #expect(!state.passiveModeEnabled)
         #expect(!state.isOnboarded)
 
-        let onlyLife: [String: Any] = ["transmitterID": G6Fixture.transmitterID, "sensorLifeDays": 10]
-        #expect(G6CGMManagerState(rawValue: onlyLife)?.passiveModeEnabled == false)
         let onlyMode: [String: Any] = ["transmitterID": G6Fixture.transmitterID, "passiveModeEnabled": false]
         #expect(G6CGMManagerState(rawValue: onlyMode)?.isOnboarded == false)
     }
@@ -638,14 +636,44 @@ private final class G6StubSession: TransmitterSessioning {
         #expect(entry.id == "G6SensorKit")
         #expect(entry.cgmType == .plugin)
         #expect(entry.manufacturer == .dexcom)
-        #expect(entry.name == "Dexcom G6 / ONE (native)")
+        #expect(entry.name == "Dexcom G6 / ONE")
         #expect(entry.isSelectableInPicker)
         let type = try #require(entry.managerType)
         #expect(ObjectIdentifier(type) == ObjectIdentifier(NativeG6Manager.self))
         #expect(DeviceCatalog.cgmManagerEntries.contains { $0.id == "G6SensorKit" })
 
-        let legacy = try #require(DeviceCatalog.cgmEntry(id: "DexG6Transmitter"))
-        #expect(legacy.managerType.map { ObjectIdentifier($0) } != ObjectIdentifier(NativeG6Manager.self))
+        #expect(DeviceCatalog.cgmEntry(id: "DexG6Transmitter") == nil)
+    }
+
+    @Test("Settings saved with CGMBLEKit's G6 now select the native driver") func replacesCGMBLEKitIdentifier() throws {
+        #expect(DeviceCatalog.cgmIdentifier(forPersistedIdentifier: "DexG6Transmitter") == "G6SensorKit")
+        #expect(DeviceCatalog.cgmIdentifier(forPersistedIdentifier: "G7CGMManager") == "G7CGMManager")
+
+        var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(TrioSettings())) as? [String: Any] ?? [:]
+        saved["cgm"] = CGMType.plugin.rawValue
+        saved["cgmPluginIdentifier"] = "DexG6Transmitter"
+        let decoded = try JSONDecoder().decode(TrioSettings.self, from: JSONSerialization.data(withJSONObject: saved))
+        #expect(decoded.cgmPluginIdentifier == "G6SensorKit")
+    }
+
+    @Test("A CGM saved by Trio's CGMBLEKit fork restores as the native driver in passive mode") func restoresCGMBLEKitState() throws {
+        // Trio's CGMBLEKit fork also writes `sensorLifeDays`, but never `passiveModeEnabled`.
+        let activation = Date().addingTimeInterval(-.hours(24 * 20))
+        let cgmblekit: [String: Any] = [
+            "transmitterID": G6Fixture.transmitterID,
+            "shouldSyncToRemoteService": true,
+            "transmitterStartDate": activation,
+            "sensorStartOffset": 86400,
+            "transmitterExpiryInDays": 180,
+            "sensorLifeDays": 14
+        ]
+        let id = DeviceCatalog.cgmIdentifier(forPersistedIdentifier: "DexG6Transmitter")
+        let type = try #require(DeviceCatalog.cgmEntry(id: id)?.managerType)
+        let restored = try #require(type.init(rawState: cgmblekit) as? NativeG6Manager)
+        #expect(restored.state.passiveModeEnabled)
+        #expect(restored.state.isOnboarded)
+        #expect(restored.state.sensorStartDate == activation.addingTimeInterval(86400))
+        #expect(restored.state.sensorLifeDays == 14)
     }
 
     @Test("A saved native G6 is restored as the native manager from its catalog type") func restoresFromCatalog() throws {

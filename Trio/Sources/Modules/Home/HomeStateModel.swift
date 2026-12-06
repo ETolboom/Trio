@@ -1,6 +1,4 @@
 import AccuChekKit
-import CGMBLEKit
-import CGMBLEKitUI
 import Combine
 import CoreData
 import EversenseKit
@@ -919,12 +917,6 @@ extension Home {
             case let g6 as G6SensorKit.G6CGMManager:
                 return g6.state.sensorExpirationDate
 
-            case let g6 as CGMBLEKit.G6CGMManager:
-                return g6.latestReading?.sessionExpDate
-
-            case let g5 as G5CGMManager:
-                return g5.latestReading?.sessionExpDate
-
             case let libreTransmitter as LibreTransmitterManagerV3:
                 return libreTransmitter.sensorInfoObservable.expiresAt
 
@@ -966,23 +958,6 @@ extension Home {
                 }
 
                 return ends
-
-            case let g6 as CGMBLEKit.G6CGMManager:
-                guard let start = g6.latestReading?.sessionStartDate else {
-                    return nil
-                }
-
-                let window: TimeInterval = g6.isAnubis ? 50 * 60 : 2 * 60 * 60
-                let ends = start.addingTimeInterval(window)
-                return ends > Date.now ? ends : nil
-
-            case let g5 as G5CGMManager:
-                guard let start = g5.latestReading?.sessionStartDate else {
-                    return nil
-                }
-
-                let ends = start.addingTimeInterval(2 * 60 * 60)
-                return ends > Date.now ? ends : nil
 
             case let libreLoop as LibreLoopCGMManager:
                 if case let .warmup(_, remaining) = libreLoop.sensorLifecycle, remaining > 0 {

@@ -23,9 +23,6 @@
       location = "group:RileyLinkKit/RileyLinkKit.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:CGMBLEKit/CGMBLEKit.xcodeproj">
-   </FileRef>
-   <FileRef
       location = "group:LibreLoop/LibreLoop.xcodeproj">
    </FileRef>
    <FileRef
