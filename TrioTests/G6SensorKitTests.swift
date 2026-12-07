@@ -154,7 +154,6 @@ private enum G6Fixture {
             $0.latestReading = G6Fixture.reading(at: Date())
             $0.recentReadings = [G6Fixture.reading(at: Date())]
             $0.firmwareVersion = "1.2.3.4"
-            $0.shareUploadEnabled = true
             $0.watchDirectReadEnabled = true
             $0.algorithmStateRawValue = 6
             $0.battery = G6BatteryStatus(
@@ -169,7 +168,7 @@ private enum G6Fixture {
 
         let local = [
             "peripheralIdentifier", "transmitterStartDate", "sensorStartDate", "sensorCode", "latestReading",
-            "recentReadings", "firmwareVersion", "shareUploadEnabled", "watchDirectReadEnabled", "algorithmState",
+            "recentReadings", "firmwareVersion", "watchDirectReadEnabled", "algorithmState",
             "battery", "pendingCommands", "setupStep",
             "undeliveredCommands", "lastSessionStartFailure"
         ]
@@ -202,7 +201,6 @@ private enum G6Fixture {
             $0.firmwareVersion = "1.2.3.4"
             $0.sensorCode = "5915"
             $0.algorithmStateRawValue = 6
-            $0.shareUploadEnabled = true
             $0.shouldSyncToRemoteService = false
             $0.watchDirectReadEnabled = true
         })
@@ -389,7 +387,6 @@ private enum G6Fixture {
             $0.latestReading = G6Fixture.reading(at: now)
             $0.recentReadings = [G6Fixture.reading(at: now.addingTimeInterval(-300)), G6Fixture.reading(at: now)]
             $0.firmwareVersion = "1.2.3.4"
-            $0.shareUploadEnabled = true
             $0.setupStep = .warmup
             $0.algorithmStateRawValue = 6
             $0.pendingCommands = [Command.stopSensor(at: now).rawValue]
@@ -415,7 +412,7 @@ private enum G6Fixture {
         let raw = G6CGMManagerState(transmitterID: G6Fixture.transmitterID).rawValue
         for key in [
             "configuredByAnotherController", "watchDirectReadEnabled", "transmitterSlot", "isOnboarded",
-            "shareUploadEnabled", "pendingCommands", "recentReadings"
+            "pendingCommands", "recentReadings"
         ] {
             #expect(raw[key] == nil, "\(key) should be omitted when false or default")
         }
