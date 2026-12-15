@@ -250,7 +250,10 @@ struct CurrentGlucoseView: View {
         return Date().timeIntervalSince(date) < 12 * 60
     }
 
-    private var trendIsDownward: Bool { rotationDegrees >= 90 }
+    /// Only a fresh reading's arrow can hide the tag. After a sensor change
+    /// the last reading is the old sensor's, hours old; its falling trend hid
+    /// the new sensor's warmup countdown for the whole warmup.
+    private var trendIsDownward: Bool { isReadingFresh && rotationDegrees >= 90 }
 
     /// Error/transition states (sensor expired, sensor failure, signal loss,
     /// stabilizing, etc.) collapse the bobble to a compact symbol-over-label
