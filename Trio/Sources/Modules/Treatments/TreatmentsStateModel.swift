@@ -120,7 +120,25 @@ extension Treatments {
         var id_: String = ""
         var summary: String = ""
 
-        var externalInsulin: Bool = false
+        var externalInsulin: Bool = false {
+            didSet { resetAmountIfAfrezzaEntryChanged(wasAfrezza: oldValue && externalInsulinType == .afrezza) }
+        }
+
+        static let externalInsulinTypes: [InsulinType] = DeviceCatalog.defaultAllowedInsulinTypes + [.afrezza]
+        private static let lastExternalInsulinTypeKey = "Treatments.lastExternalInsulinTypeIdentifier"
+        var externalInsulinType: InsulinType? {
+            didSet { resetAmountIfAfrezzaEntryChanged(wasAfrezza: externalInsulin && oldValue == .afrezza) }
+        }
+
+        /// Afrezza cartridges are 4, 8 and 12 U, so any total is a multiple of 4
+        static let afrezzaDoseStep: Decimal = 4
+        /// The dose-dependent curve was measured up to this dose
+        static let afrezzaMaxModelledDose: Decimal = 48
+        var isAfrezzaEntry: Bool { externalInsulin && externalInsulinType == .afrezza }
+        /// What the algorithm counts for the entry; the external cap applies to this
+        var countedExternalAmount: Decimal { Self.countedInsulin(amount: amount, insulinType: externalInsulinType) }
+        var shouldWarnAboutLargeAfrezzaDose: Bool { isAfrezzaEntry && amount > Self.afrezzaMaxModelledDose }
+        var shouldBlockExternalInsulinWithoutType: Bool { externalInsulin && amount > 0 && externalInsulinType == nil }
         var showInfo: Bool = false
         var glucoseFromPersistence: [GlucoseStored] = []
         /// Most recent reading. This model fetches glucose sorted `ascending: false`, so the
@@ -223,6 +241,46 @@ extension Treatments {
 
             setupBolusStateConcurrently()
             subscribeToBolusProgress()
+            externalInsulinType = Self.defaultExternalInsulinType(
+                remembered: UserDefaults.standard.string(forKey: Self.lastExternalInsulinTypeKey),
+                pump: apsManager.pumpManager?.status.insulinType
+            )
+        }
+
+        static func defaultExternalInsulinType(remembered: String?, pump: InsulinType?) -> InsulinType? {
+            if let remembered, let type = InsulinType(identifier: remembered), externalInsulinTypes.contains(type) {
+                return type
+            }
+            return pump.flatMap { externalInsulinTypes.contains($0) ? $0 : nil }
+        }
+
+        static func countedInsulin(amount: Decimal, insulinType: InsulinType?) -> Decimal {
+            insulinType == .afrezza ? amount * IobCalculation.Afrezza.potency : amount
+        }
+
+        static func isValidAfrezzaDose(_ amount: Decimal) -> Bool {
+            amount >= afrezzaDoseStep && amount / afrezzaDoseStep == (amount / afrezzaDoseStep).rounded(scale: 0)
+        }
+
+        /// Entering Afrezza starts at one cartridge and leaving it clears the amount, so a value
+        /// typed or recommended for the other kind of insulin is never carried across.
+        static func amount(afterAfrezzaEntryChangedFrom wasAfrezza: Bool, to isAfrezza: Bool, current: Decimal) -> Decimal {
+            switch (wasAfrezza, isAfrezza) {
+            case (false, true): return afrezzaDoseStep
+            case (true, false): return 0
+            default: return current
+            }
+        }
+
+        private func resetAmountIfAfrezzaEntryChanged(wasAfrezza: Bool) {
+            amount = Self.amount(afterAfrezzaEntryChangedFrom: wasAfrezza, to: isAfrezzaEntry, current: amount)
+        }
+
+        /// "2 U", or "2 U Humalog" when the insulin name is included
+        static func externalDoseString(amount: Decimal, insulinType: InsulinType?, shouldIncludeInsulinName: Bool) -> String {
+            let dose = amount.formatted(.insulin)
+            guard shouldIncludeInsulinName, let insulinType else { return String(localized: "\(dose) U") }
+            return String(localized: "\(dose) U \(insulinType.brandName)")
         }
 
         private var hasCleanedUp = false
@@ -704,9 +762,20 @@ extension Treatments {
                 showModal(for: nil)
                 return false
             }
+            guard let insulinType = externalInsulinType else {
+                warning(.bolus, "External insulin not logged: no insulin type selected")
+                showModal(for: nil)
+                return false
+            }
+
+            // An Afrezza dose is never reduced to a total that is not a cartridge multiple
+            guard insulinType != .afrezza || (Self.isValidAfrezzaDose(amount) && countedExternalAmount <= maxExternal) else {
+                showModal(for: nil)
+                return false
+            }
 
             await MainActor.run {
-                self.amount = min(self.amount, self.maxBolus * 3)
+                if insulinType != .afrezza { self.amount = min(self.amount, self.maxExternal) }
             }
 
             var logged = false
@@ -718,8 +787,9 @@ extension Treatments {
                         self.isAwaitingDeterminationResult = true
                     }
                     // store external dose to pump history
-                    await pumpHistoryStorage.storeExternalInsulinEvent(amount: amount, timestamp: date)
-                    info(.bolus, "External insulin of \(amount) U logged")
+                    await pumpHistoryStorage.storeExternalInsulinEvent(amount: amount, timestamp: date, insulinType: insulinType)
+                    UserDefaults.standard.set(insulinType.identifier, forKey: Self.lastExternalInsulinTypeKey)
+                    info(.bolus, "External insulin of \(amount) U \(insulinType.brandName) logged")
                     logged = true
                     // perform determine basal sync
                     try await apsManager.determineBasalSync()
@@ -1002,7 +1072,8 @@ extension Treatments.StateModel {
                 await apsManager.simulateDetermineBasal(
                     simulatedCarbsAmount: carbs,
                     simulatedBolusAmount: amount,
-                    simulatedCarbsDate: date
+                    simulatedCarbsDate: date,
+                    simulatedInsulinType: isAfrezzaEntry ? InsulinType.afrezza.identifier : nil
                 )
             }.value
 

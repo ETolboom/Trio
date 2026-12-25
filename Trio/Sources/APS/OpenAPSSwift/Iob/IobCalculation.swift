@@ -102,19 +102,63 @@ enum IobCalculation {
     }
 
     /// Only valid for exponential curves; `lookupPeak` only returns nil for bilinear
-    static func curveConstants(dia: Decimal, profile: Profile) throws -> CurveConstants {
-        guard let peak = lookupPeak(
-            curve: profile.curve,
-            useCustomPeakTime: profile.useCustomPeakTime,
-            insulinPeakTime: profile.insulinPeakTime
-        ) else {
-            throw IobError.bilinearCurveNotSupported
-        }
-        let end = Double(dia) * 60
+    static func curveConstants(peak: Double, dia: Decimal) -> CurveConstants {
+        curveConstants(peak: peak, end: Double(dia) * 60)
+    }
+
+    /// `end` in minutes, for a model whose duration is not a whole number of hours
+    static func curveConstants(peak: Double, end: Double) -> CurveConstants {
         let tau = peak * (1 - peak / end) / (1 - 2 * peak / end)
         let a = 2 * tau / end
         let S = 1 / (1 - a + (1 + a) * exp(-end / tau))
         return CurveConstants(end: end, tau: tau, c0: S / pow(tau, 2), c1: S * (1 - a), c2: tau * end * (1 - a))
+    }
+
+    /// Inhaled Technosphere insulin (Afrezza). Both its time-action curve and the amount the
+    /// algorithm counts depend on the labelled dose, so neither comes from the profile.
+    /// DRAFT: the anchors and `potency` need clinical review before any in-vivo use.
+    enum Afrezza {
+        /// `InsulinType.identifier` for Afrezza. A literal because the algorithm package
+        /// compiles without LoopKit; it still needs an app-target pin, next to
+        /// `testDefaultPeaksMatchLoopKit`.
+        static let identifier = "afrezza"
+
+        /// Subcutaneous-equivalent units per labelled Afrezza unit
+        static let potency: Decimal = 0.5
+
+        /// tGIRmax and tGIRend in minutes at 4, 12 and 48 labelled units, T1D euglycemic clamp
+        private static let anchors: [(lnDose: Double, peak: Double, end: Double)] = [
+            (log(4), 33.4, 109.0),
+            (log(12), 42.6, 186.7),
+            (log(48), 55.0, 384.6)
+        ]
+
+        /// Peak and end, linear in `ln D` between the anchors and held flat outside them:
+        /// nothing below 4 or above 48 labelled units was measured
+        static func timing(labelledDose dose: Decimal) -> (peak: Double, end: Double) {
+            let x = log(Double(dose))
+            guard x > anchors[0].lnDose else { return (anchors[0].peak, anchors[0].end) }
+            guard x < anchors[2].lnDose else { return (anchors[2].peak, anchors[2].end) }
+            let (lo, hi) = x <= anchors[1].lnDose ? (anchors[0], anchors[1]) : (anchors[1], anchors[2])
+            let f = (x - lo.lnDose) / (hi.lnDose - lo.lnDose)
+            return (lo.peak + (hi.peak - lo.peak) * f, lo.end + (hi.end - lo.end) * f)
+        }
+
+        static func curveConstants(labelledDose dose: Decimal) -> CurveConstants {
+            let (peak, end) = timing(labelledDose: dose)
+            let constants = IobCalculation.curveConstants(peak: peak, end: end)
+            // c2 is exactly 0 where end/peak hits 2 + sqrt(2), two doubles wide around
+            // D = 4.5077; there the IOB expression is 0 * inf and the dose reads as zero IOB
+            guard constants.c2 == 0 else { return constants }
+            return IobCalculation.curveConstants(peak: peak.nextUp, end: end)
+        }
+    }
+
+    /// The amount the algorithm counts for a dose. Labelled Afrezza units are not subcutaneous
+    /// units; `amount` keeps the labelled dose so the curve resolver still sees it.
+    static func subcutaneousEquivalent(of event: ComputedPumpHistoryEvent) -> Decimal? {
+        guard let amount = event.amount else { return nil }
+        return event.insulinModel?.typeIdentifier == Afrezza.identifier ? amount * Afrezza.potency : amount
     }
 
     /// Same math as `iobCalc` with the loop-invariant constants substituted
@@ -135,15 +179,24 @@ enum IobCalculation {
         return IobCalculationResult(activityContrib: activityContrib, iobContrib: iobContrib)
     }
 
+    fileprivate typealias PreparedEntry = (timestamp: Date, insulin: Double, constants: CurveConstants)
+
+    /// The insulin model of one dose: its own snapshot where it has one, the profile elsewhere
+    private struct CurveKey: Hashable {
+        let peak: Double
+        let dia: Decimal
+    }
+
     /// Treatments preprocessed once for repeated `iobTotal` calls at different time points.
     /// Entries keep the original (sorted) order; nil-insulin events are dropped because
     /// they never contribute to any accumulator.
     struct PreparedIobInputs {
-        fileprivate let entries: [(timestamp: Date, insulin: Double)]
+        fileprivate let entries: [PreparedEntry]
         fileprivate let treatments: [ComputedPumpHistoryEvent]
         fileprivate let dia: Decimal
+        /// widest DIA over the entries; each entry's own `end` still bounds its contribution
         fileprivate let diaSeconds: Double
-        fileprivate let constants: CurveConstants?
+        fileprivate let isBilinear: Bool
     }
 
     /// `treatments` must be sorted ascending by timestamp (calcTempTreatments output is)
@@ -158,23 +211,84 @@ enum IobCalculation {
             zip(treatments, treatments.dropFirst()).allSatisfy { $0.timestamp <= $1.timestamp },
             "iobTotal treatments must be sorted ascending"
         )
-        let constants = profile.curve == .bilinear ? nil : try curveConstants(dia: dia, profile: profile)
-        let entries = treatments.compactMap { event in
-            event.insulin.map { (timestamp: event.timestamp, insulin: Double($0)) }
+        var diaSeconds = Double(dia * 60 * 60)
+        guard profile.curve != .bilinear else {
+            return PreparedIobInputs(
+                entries: [],
+                treatments: treatments,
+                dia: dia,
+                diaSeconds: diaSeconds,
+                isBilinear: true
+            )
+        }
+        guard let profilePeak = lookupPeak(
+            curve: profile.curve,
+            useCustomPeakTime: profile.useCustomPeakTime,
+            insulinPeakTime: profile.insulinPeakTime
+        ) else {
+            throw IobError.bilinearCurveNotSupported
+        }
+
+        var cache: [CurveKey: CurveConstants] = [:]
+        var entries: [PreparedEntry] = []
+        entries.reserveCapacity(treatments.count)
+        for event in treatments {
+            guard let insulin = event.insulin else { continue }
+            // an inhaled dose takes its curve from the labelled dose: neither the profile's
+            // model nor the 5 h floor below describes it
+            if event.insulinModel?.typeIdentifier == Afrezza.identifier, let dose = event.amount, dose > 0 {
+                let constants = Afrezza.curveConstants(labelledDose: dose)
+                diaSeconds = max(diaSeconds, constants.end * 60)
+                entries.append((timestamp: event.timestamp, insulin: Double(insulin), constants: constants))
+                continue
+            }
+            var eventDia = dia
+            if let storedDia = event.insulinModel?.actionDuration {
+                if storedDia > 0 {
+                    eventDia = storedDia
+                } else {
+                    warning(.algorithm, "Dose action duration \(storedDia) h invalid, using profile DIA \(dia) h")
+                }
+            }
+            if eventDia < 5 {
+                eventDia = 5
+            }
+            // the exponential constants are only defined for 0 < peak < end/2
+            var peak = profilePeak
+            if let storedPeak = (event.insulinModel?.peakTime).map({ Double($0) }) {
+                if storedPeak > 0, storedPeak < Double(eventDia) * 30 {
+                    peak = storedPeak
+                } else {
+                    warning(
+                        .algorithm,
+                        "Dose peak \(storedPeak) min invalid for DIA \(eventDia) h, using profile peak \(profilePeak) min"
+                    )
+                }
+            }
+            let key = CurveKey(peak: peak, dia: eventDia)
+            let constants: CurveConstants
+            if let cached = cache[key] {
+                constants = cached
+            } else {
+                constants = curveConstants(peak: key.peak, dia: key.dia)
+                cache[key] = constants
+                diaSeconds = max(diaSeconds, Double(eventDia * 60 * 60))
+            }
+            entries.append((timestamp: event.timestamp, insulin: Double(insulin), constants: constants))
         }
         return PreparedIobInputs(
             entries: entries,
             treatments: treatments,
             dia: dia,
-            diaSeconds: Double(dia * 60 * 60),
-            constants: constants
+            diaSeconds: diaSeconds,
+            isBilinear: false
         )
     }
 
     /// First index whose timestamp makes `predicate` false — entries are sorted, so
     /// this is a binary-searched partition point
     private static func partitionPoint(
-        of entries: [(timestamp: Date, insulin: Double)],
+        of entries: [PreparedEntry],
         while predicate: (Date) -> Bool
     ) -> Int {
         var low = 0
@@ -196,7 +310,7 @@ enum IobCalculation {
 
     static func iobTotal(prepared: PreparedIobInputs, profile: Profile, time now: Date) throws -> IobTotal {
         // bilinear keeps the per-treatment path so its throw behavior is unchanged
-        guard let constants = prepared.constants else {
+        guard !prepared.isBilinear else {
             return try bilinearIobTotal(treatments: prepared.treatments, profile: profile, dia: prepared.dia, now: now)
         }
 
@@ -215,7 +329,7 @@ enum IobCalculation {
 
         for entry in prepared.entries[start ..< end] {
             let minsAgo = (now.timeIntervalSince(entry.timestamp) / 60.0).rounded()
-            let tIOB = contributions(insulin: entry.insulin, minsAgo: minsAgo, constants: constants)
+            let tIOB = contributions(insulin: entry.insulin, minsAgo: minsAgo, constants: entry.constants)
             iob += tIOB.iobContrib
             activity += tIOB.activityContrib
             if tIOB.iobContrib != 0 {

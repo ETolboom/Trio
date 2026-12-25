@@ -431,7 +431,11 @@ struct IobHistory {
 
         return (0 ..< tempBolusCount).map { j in
             let timestamp = tempBasal.timestamp + Double(j) * Double(tempBolusSpacing)
-            return ComputedPumpHistoryEvent.tempBolus(timestamp: timestamp, insulin: tempBolusSize)
+            return ComputedPumpHistoryEvent.tempBolus(
+                timestamp: timestamp,
+                insulin: tempBolusSize,
+                insulinModel: tempBasal.insulinModel
+            )
         }
     }
 
@@ -463,7 +467,9 @@ struct IobHistory {
         let pumpHistory = history.filter({ $0.timestamp <= clock }).sorted { $0.timestamp < $1.timestamp }
         let tempBasals = try getTempBasals(pumpHistory: pumpHistory, clock: clock, zeroTempDuration: zeroTempDuration)
         let suspends = try getSuspends(pumpHistory: pumpHistory, clock: clock)
-        let boluses = pumpHistory.filter({ $0.type == .bolus }).map { $0.copyWith(insulin: $0.amount) }
+        let boluses = pumpHistory
+            .filter { $0.type == .bolus }
+            .map { $0.copyWith(insulin: IobCalculation.subcutaneousEquivalent(of: $0)) }
 
         var tempHistory: [ComputedPumpHistoryEvent]
         if profile.suspendZerosIob {
@@ -496,7 +502,9 @@ struct IobHistory {
     ) throws -> (standard: [ComputedPumpHistoryEvent], withZeroTemp: [ComputedPumpHistoryEvent]) {
         let pumpHistory = history.filter({ $0.timestamp <= clock }).sorted { $0.timestamp < $1.timestamp }
         let suspends = try getSuspends(pumpHistory: pumpHistory, clock: clock)
-        let boluses = pumpHistory.filter({ $0.type == .bolus }).map { $0.copyWith(insulin: $0.amount) }
+        let boluses = pumpHistory
+            .filter { $0.type == .bolus }
+            .map { $0.copyWith(insulin: IobCalculation.subcutaneousEquivalent(of: $0)) }
 
         func assemble(_ duration: Decimal?) throws -> [ComputedPumpHistoryEvent] {
             let tempBasals = try getTempBasals(pumpHistory: pumpHistory, clock: clock, zeroTempDuration: duration)

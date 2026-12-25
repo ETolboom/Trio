@@ -1,5 +1,6 @@
 import Charts
 import CoreData
+import LoopKit
 import LoopKitUI
 import SwiftUI
 import Swinject
@@ -320,6 +321,7 @@ extension Treatments {
         private func nextField(from current: FocusedField) -> FocusedField? {
             // If fat/protein fields are hidden, skip them in navigation
             let showFPU = state.useFPUconversion
+            let hasBolusField = !state.isAfrezzaEntry
 
             switch current {
             case .fat:
@@ -329,7 +331,7 @@ extension Treatments {
             case .carbs:
                 return showFPU ? .fat : .note
             case .note:
-                return .bolus
+                return hasBolusField ? .bolus : .carbs
             case .bolus:
                 return .carbs
             }
@@ -338,6 +340,7 @@ extension Treatments {
         /// Determines the previous field to focus on based on the current focused field.
         private func previousField(from current: FocusedField) -> FocusedField? {
             let showFPU = state.useFPUconversion
+            let hasBolusField = !state.isAfrezzaEntry
 
             switch current {
             case .fat:
@@ -345,7 +348,7 @@ extension Treatments {
             case .protein:
                 return .fat
             case .carbs:
-                return .bolus
+                return hasBolusField ? .bolus : .note
             case .note:
                 return showFPU ? .protein : .carbs
             case .bolus:
@@ -395,7 +398,8 @@ extension Treatments {
 
         /// Own view for Reduced Bolus / Super Bolus toggles, the recommendation readout and the Bolus field
         @ViewBuilder private var bolusSection: some View {
-            if state.fattyMeals || state.sweetMeals {
+            // the recommendation and its modifiers are subcutaneous units; they do not apply to Afrezza
+            if !state.isAfrezzaEntry, state.fattyMeals || state.sweetMeals {
                 HStack(spacing: 10) {
                     if state.fattyMeals {
                         Toggle(isOn: $state.useFattyMealCorrectionFactor) {
@@ -430,74 +434,149 @@ extension Treatments {
                 }
             }
 
-            HStack {
+            if !state.isAfrezzaEntry {
                 HStack {
-                    Text("Recommendation")
-                    Button(action: {
-                        state.showInfo.toggle()
-                    }, label: {
-                        Image(systemName: "info.circle")
-                    })
-                        .foregroundStyle(.blue)
-                        .buttonStyle(PlainButtonStyle())
-                        .accessibilityLabel(Text("About the recommendation"))
-                }
-                Spacer()
-                Button {
-                    state.amount = state.insulinCalculated
-                } label: {
                     HStack {
-                        Text(state.insulinCalculated.formatted(.insulin))
-
-                        Text(
-                            String(
-                                localized:
-                                " U",
-                                comment: "Unit in number of units delivered (keep the space character!)"
-                            )
-                        ).foregroundColor(.secondary)
+                        Text("Recommendation")
+                        Button(action: {
+                            state.showInfo.toggle()
+                        }, label: {
+                            Image(systemName: "info.circle")
+                        })
+                            .foregroundStyle(.blue)
+                            .buttonStyle(PlainButtonStyle())
+                            .accessibilityLabel(Text("About the recommendation"))
                     }
-                }
-                .disabled(state.insulinCalculated == 0 || state.amount == state.insulinCalculated)
-                .buttonStyle(.bordered).padding(.trailing, -10)
-                .accessibilityLabel(Text(
-                    "Use recommended bolus, "
-                        + state.insulinCalculated.formatted(.insulin)
-                        + " " + String(localized: "units", comment: "Insulin units, spoken")
-                ))
-                .accessibilityHint(Text("Copies the recommended amount into the bolus field"))
-            }
+                    Spacer()
+                    Button {
+                        state.amount = state.insulinCalculated
+                    } label: {
+                        HStack {
+                            Text(state.insulinCalculated.formatted(.insulin))
 
-            HStack {
-                Text("Bolus")
-                Spacer()
-                TextFieldWithToolBar(
-                    text: $state.amount,
-                    placeholder: "0",
-                    textColor: colorScheme == .dark ? .white : .blue,
-                    maxLength: 5,
-                    numberFormatter: formatter,
-                    showArrows: true,
-                    previousTextField: { focusedField = previousField(from: .bolus) },
-                    nextTextField: { focusedField = nextField(from: .bolus) },
-                    unitsText: String(localized: "U", comment: "Units for bolus amount")
-                ).focused($focusedField, equals: .bolus)
-                    .onChange(of: state.amount) {
-                        Task {
-                            await state.updateForecasts()
+                            Text(
+                                String(
+                                    localized:
+                                    " U",
+                                    comment: "Unit in number of units delivered (keep the space character!)"
+                                )
+                            ).foregroundColor(.secondary)
                         }
                     }
+                    .disabled(state.insulinCalculated == 0 || state.amount == state.insulinCalculated)
+                    .buttonStyle(.bordered).padding(.trailing, -10)
+                    .accessibilityLabel(Text(
+                        "Use recommended bolus, "
+                            + state.insulinCalculated.formatted(.insulin)
+                            + " " + String(localized: "units", comment: "Insulin units, spoken")
+                    ))
+                    .accessibilityHint(Text("Copies the recommended amount into the bolus field"))
+                }
+
+                HStack {
+                    Text("Bolus")
+                    Spacer()
+                    TextFieldWithToolBar(
+                        text: $state.amount,
+                        placeholder: "0",
+                        textColor: colorScheme == .dark ? .white : .blue,
+                        maxLength: 5,
+                        numberFormatter: formatter,
+                        showArrows: true,
+                        previousTextField: { focusedField = previousField(from: .bolus) },
+                        nextTextField: { focusedField = nextField(from: .bolus) },
+                        unitsText: String(localized: "U", comment: "Units for bolus amount")
+                    ).focused($focusedField, equals: .bolus)
+                        .onChange(of: state.amount) {
+                            Task {
+                                await state.updateForecasts()
+                            }
+                        }
+                }
+                .id(FocusedField.bolus)
             }
-            .id(FocusedField.bolus)
 
             if state.mealTimeReminderEnabled {
                 mealTimeReminderRow()
             }
 
-            HStack {
-                Text("External Insulin")
-                Spacer()
-                Toggle("", isOn: $state.externalInsulin).toggleStyle(CheckboxToggleStyle())
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    Text("External Insulin").fixedSize()
+                    Spacer(minLength: 0)
+                    if state.externalInsulin {
+                        externalInsulinPicker.fixedSize()
+                    }
+                    externalInsulinToggle
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 16) {
+                        Text("External Insulin")
+                        Spacer(minLength: 0)
+                        externalInsulinToggle
+                    }
+                    if state.externalInsulin {
+                        externalInsulinPicker.fixedSize()
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(minHeight: 44)
+            .animation(.default, value: state.externalInsulin)
+            .onChange(of: state.isAfrezzaEntry) {
+                Task { await state.updateForecasts() }
+            }
+
+            if state.isAfrezzaEntry {
+                afrezzaDoseRows
+            }
+        }
+
+        private var externalInsulinToggle: some View {
+            Toggle("", isOn: $state.externalInsulin).toggleStyle(CheckboxToggleStyle())
+                .accessibilityLabel(Text("External Insulin"))
+        }
+
+        private var externalInsulinPicker: some View {
+            Picker("Insulin", selection: $state.externalInsulinType) {
+                if state.externalInsulinType == nil {
+                    Text("Select").tag(InsulinType?.none)
+                }
+                ForEach(Treatments.StateModel.externalInsulinTypes, id: \.self) { type in
+                    Text(type.brandName).tag(InsulinType?.some(type))
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .accessibilityLabel(Text("Insulin"))
+        }
+
+        @ViewBuilder private var afrezzaDoseRows: some View {
+            let dose = "\(state.amount.formatted(.insulin)) U"
+            Stepper(
+                onIncrement: { state.amount += Treatments.StateModel.afrezzaDoseStep },
+                onDecrement: state.amount > Treatments.StateModel.afrezzaDoseStep
+                    ? { state.amount -= Treatments.StateModel.afrezzaDoseStep } : nil
+            ) {
+                LabeledContent("Dose") { Text(dose) }
+            }
+            .accessibilityLabel(Text("Dose, \(InsulinType.afrezza.brandName)"))
+            .accessibilityValue(Text("\(state.amount.formatted(.insulin)) units"))
+            .onChange(of: state.amount) {
+                Task { await state.updateForecasts() }
+            }
+
+            LabeledContent("Counts as insulin on board") {
+                Text("\(state.countedExternalAmount.formatted(.insulin)) U")
+            }
+
+            if state.shouldWarnAboutLargeAfrezzaDose {
+                let maxModelledDose = Treatments.StateModel.afrezzaMaxModelledDose.formatted(.insulin)
+                Label(
+                    "Above \(maxModelledDose) U, Trio cannot estimate well how long Afrezza stays active. Insulin on board may read too low.",
+                    systemImage: "exclamationmark.triangle"
+                )
+                .font(.footnote)
             }
         }
 
@@ -745,7 +824,7 @@ extension Treatments {
                         .font(.headline)
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity, alignment: .center)
-                        .frame(height: 35)
+                        .frame(minHeight: 35)
                     }
                     .disabled(disableTaskButton)
                     .listRowBackground(treatmentButtonBackground)
@@ -868,7 +947,12 @@ extension Treatments {
             let hasInsulin = state.amount > 0
             let hasCarbs = state.carbs > 0
             let hasFatOrProtein = state.fat > 0 || state.protein > 0
-            let bolusString = state.externalInsulin ? String(localized: "External Insulin") : String(localized: "Enact Bolus")
+            let externalInsulinString = Treatments.StateModel.externalDoseString(
+                amount: state.amount,
+                insulinType: state.externalInsulinType,
+                shouldIncludeInsulinName: true
+            )
+            let bolusString = state.externalInsulin ? externalInsulinString : String(localized: "Enact Bolus")
 
             // Note: when a pump bolus is in progress, the row is rendered by `bolusInProgressView`
             // (Home-style card), so this label's in-progress branch is intentionally absent.
@@ -881,7 +965,10 @@ extension Treatments {
             case (true, false, true):
                 return Text("Log FPU and \(bolusString)")
             case (true, false, false):
-                return Text(state.externalInsulin ? String(localized: "Log External Insulin") : String(localized: "Enact Bolus"))
+                if state.externalInsulin {
+                    return Text("Log \(externalInsulinString)")
+                }
+                return Text("Enact Bolus")
             case (false, true, true):
                 return Text("Log Meal")
             case (false, true, false):
@@ -902,7 +989,7 @@ extension Treatments {
         }
 
         private var externalBolusLimitExceeded: Bool {
-            state.externalInsulin && state.amount > state.maxExternal
+            state.externalInsulin && state.countedExternalAmount > state.maxExternal
         }
 
         private var carbLimitExceeded: Bool {
@@ -928,7 +1015,7 @@ extension Treatments {
         }
 
         private var disableTaskButton: Bool {
-            bolusInProgressForEntry || state.addButtonPressed || limitExceeded
+            bolusInProgressForEntry || state.addButtonPressed || limitExceeded || state.shouldBlockExternalInsulinWithoutType
         }
     }
 

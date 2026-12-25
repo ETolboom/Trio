@@ -158,6 +158,30 @@ extension NSPredicate {
     }
 }
 
+// MARK: - Insulin accounting
+
+extension PumpEventStored {
+    /// The amount every insulin total counts for a stored dose. Labelled Afrezza units are not
+    /// subcutaneous units; an insulin type Trio cannot read counts in full.
+    /// - Parameters:
+    ///   - amount: The stored dose, in the units it was labelled with
+    ///   - insulinType: `PumpEventStored.insulinType`, nil when it was not recorded
+    /// - Returns: The dose in subcutaneous-equivalent units
+    static func subcutaneousEquivalent(of amount: Decimal, insulinType: String?) -> Decimal {
+        insulinType == IobCalculation.Afrezza.identifier ? amount * IobCalculation.Afrezza.potency : amount
+    }
+
+    /// nil for rows saved before snapshots existed
+    var insulinModel: InsulinModelSnapshot? {
+        guard insulinType != nil || peakTime != nil || actionDuration != nil else { return nil }
+        return InsulinModelSnapshot(
+            typeIdentifier: insulinType,
+            peakTime: peakTime as Decimal?,
+            actionDuration: actionDuration as Decimal?
+        )
+    }
+}
+
 // MARK: - Native mapping
 
 extension PumpEventStored {
@@ -186,7 +210,8 @@ extension PumpEventStored {
             amount: Decimal(algorithmValue: amount.doubleValue),
             duration: 0,
             isSMB: bolus.isSMB,
-            isExternal: bolus.isExternal
+            isExternal: bolus.isExternal,
+            insulinModel: insulinModel
         )
     }
 
@@ -213,7 +238,8 @@ extension PumpEventStored {
             type: .tempBasal,
             timestamp: timestamp,
             rate: Decimal(algorithmValue: rate.doubleValue),
-            temp: tempBasal.tempType.flatMap { Trio.TempType(rawValue: $0) }
+            temp: tempBasal.tempType.flatMap { Trio.TempType(rawValue: $0) },
+            insulinModel: insulinModel
         )
     }
 
