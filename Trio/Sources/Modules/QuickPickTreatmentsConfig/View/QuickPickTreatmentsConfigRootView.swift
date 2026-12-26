@@ -43,6 +43,32 @@ extension QuickPickTreatmentsConfig {
                         )
                     }
                 )
+
+                SettingInputSection(
+                    decimalValue: $decimalPlaceholder,
+                    booleanValue: $state.enableQuickPickAfrezza,
+                    shouldDisplayHint: $shouldDisplayHint,
+                    selectedVerboseHint: Binding(
+                        get: { selectedVerboseHint },
+                        set: {
+                            selectedVerboseHint = $0.map { AnyView($0) }
+                            hintLabel = String(localized: "Enable Quick-Pick Afrezza")
+                        }
+                    ),
+                    units: state.units,
+                    type: .boolean,
+                    label: String(localized: "Enable Quick-Pick Afrezza"),
+                    miniHint: String(localized: "Long-press the + button on the home screen to log an inhaled Afrezza dose."),
+                    verboseHint: VStack(alignment: .leading, spacing: 10) {
+                        Text("Default: OFF").bold()
+                        Text(
+                            "When enabled, long-pressing the + button on the home screen also offers an Afrezza card. If Quick-Pick Treatments is enabled too, swipe left to reach it."
+                        )
+                        Text(
+                            "Tap the cartridges you inhaled, then slide to log them. Trio records each cartridge as external insulin and counts it as insulin on board. Your pump does not deliver it."
+                        )
+                    }
+                )
             }
             .listSectionSpacing(sectionSpacing)
             .sheet(isPresented: $shouldDisplayHint) {

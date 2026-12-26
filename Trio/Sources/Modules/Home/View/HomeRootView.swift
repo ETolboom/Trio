@@ -491,17 +491,10 @@ extension Home {
                     state.showModal(for: .treatmentView)
                 }
                 .onLongPressGesture(minimumDuration: 0.5) {
-                    guard state.enableQuickPickTreatments else { return }
+                    guard !state.quickPickCards.isEmpty else { return }
                     let impactHeavy = UIImpactFeedbackGenerator(style: .heavy)
                     impactHeavy.impactOccurred()
-                    Task {
-                        await state.loadQuickPickTreatmentSuggestions()
-                        if state.quickPickBolusSuggestions.isEmpty, state.quickPickCarbSuggestions.isEmpty {
-                            showQuickPickTreatmentsNoHistory = true
-                        } else {
-                            showQuickPickTreatmentsPicker = true
-                        }
-                    }
+                    openQuickPick()
                 }
                 .accessibilityLabel(Text("Add Treatment"))
                 .accessibilityAddTraits(.isButton)
@@ -510,16 +503,23 @@ extension Home {
                     state.showModal(for: .treatmentView)
                 }
                 .accessibilityAction(named: Text("Quick Pick Treatments")) {
-                    guard state.enableQuickPickTreatments else { return }
-                    Task {
-                        await state.loadQuickPickTreatmentSuggestions()
-                        if state.quickPickBolusSuggestions.isEmpty, state.quickPickCarbSuggestions.isEmpty {
-                            showQuickPickTreatmentsNoHistory = true
-                        } else {
-                            showQuickPickTreatmentsPicker = true
-                        }
-                    }
+                    openQuickPick()
                 }
+        }
+
+        private func openQuickPick() {
+            let cards = state.quickPickCards
+            guard !cards.isEmpty else { return }
+            Task {
+                await state.loadQuickPickTreatmentSuggestions()
+                await state.loadLastAfrezzaDose()
+                let hasSuggestions = !state.quickPickBolusSuggestions.isEmpty || !state.quickPickCarbSuggestions.isEmpty
+                if hasSuggestions || cards.contains(.afrezza) {
+                    showQuickPickTreatmentsPicker = true
+                } else {
+                    showQuickPickTreatmentsNoHistory = true
+                }
+            }
         }
 
         private var carbsRequiredBadgeValue: String? {
@@ -599,10 +599,16 @@ extension Home {
             }
             .sheet(isPresented: $showQuickPickTreatmentsPicker) {
                 QuickPickTreatmentsView(
+                    cards: state.quickPickCards,
                     bolusSuggestions: state.quickPickBolusSuggestions,
                     carbSuggestions: state.quickPickCarbSuggestions,
+                    maxExternalInsulin: state.maxExternalInsulin,
+                    lastAfrezzaDose: state.lastAfrezzaDose,
                     onEnact: { bolusAmount, carbAmount in
                         await state.enactQuickPickTreatment(bolusAmount: bolusAmount, carbAmount: carbAmount)
+                    },
+                    onLogAfrezza: { picks in
+                        await state.logQuickPickAfrezza(picks)
                     },
                     isPresented: $showQuickPickTreatmentsPicker
                 )
@@ -616,10 +622,7 @@ extension Home {
             ) {
                 Button(String(localized: "OK"), role: .cancel) {}
             } message: {
-                Text(String(
-                    localized: "Quick-Pick Treatments learns from your manual boluses and carb entries over time. Once you've logged a few, it will suggest amounts based on what you typically enter at this time of day.",
-                    comment: "Alert body explaining that quick-pick treatments history is empty"
-                ))
+                Text(QuickPickTreatmentsView.noHistoryMessage)
             }
         }
     }

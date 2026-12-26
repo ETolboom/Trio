@@ -243,7 +243,7 @@ enum SettingItems {
         SettingItem(
             title: "Quick-Pick Treatments",
             view: .quickPickTreatmentsConfig,
-            searchContents: ["Enable Quick-Pick Treatments"],
+            searchContents: ["Enable Quick-Pick Treatments", "Enable Quick-Pick Afrezza"],
             path: ["Features", "Treatments", "Quick-Pick Treatments"]
         ),
         SettingItem(
