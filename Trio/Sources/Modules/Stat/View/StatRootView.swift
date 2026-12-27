@@ -18,10 +18,11 @@ extension Stat {
         @State var state = StateModel()
         @State private var selectedView: StateModel.StatisticViewType = .glucose
         @State private var isGlucoseDaySelected: Bool = false
+        @State private var showExportMenu = false
 
         private var intervalOptions: [Stat.StateModel.StatsTimeIntervalWithToday] {
             state.selectedGlucoseChartType == .percentileByDay || state.selectedGlucoseChartType == .distributionByDay
-                ? [.week, .month, .total] : Stat.StateModel.StatsTimeIntervalWithToday.allCases
+                ? [.week, .twoWeeks, .month, .total] : Stat.StateModel.StatsTimeIntervalWithToday.allCases
         }
 
         var body: some View {
@@ -63,6 +64,14 @@ extension Stat {
                             .foregroundColor(.tabBar)
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: { showExportMenu = true }) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                }
+            }
+            .sheet(isPresented: $showExportMenu) {
+                StatExportMenuView(state: state)
             }
         }
 
@@ -161,7 +170,8 @@ extension Stat {
                         let interval: Stat.StateModel.StatsTimeInterval = {
                             switch state.selectedIntervalForGlucoseStats {
                             case .month,
-                                 .total:
+                                 .total,
+                                 .twoWeeks:
                                 return Stat.StateModel.StatsTimeInterval(
                                     rawValue: state.selectedIntervalForGlucoseStats.rawValue
                                 )!
