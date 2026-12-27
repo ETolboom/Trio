@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import SibionicsKit
 import Testing
 
 @testable import Trio
@@ -123,6 +124,43 @@ import Testing
         for (plugin, rawState, input, expected) in cases {
             #expect(Self.redactor(rawState: rawState, plugin: plugin).redact(input) == expected, "\(plugin)")
         }
+    }
+
+    /// The state comes from the kit itself, so a renamed key fails here instead of leaking.
+    @Test("Sibionics transmitter identifiers are replaced, in full and as the kit shortens them") func sibionics() throws {
+        func record(mac: String, serial: String, peripheral: UUID) -> SibionicsSensorRecord {
+            SibionicsSensorRecord(
+                deviceInfo: SibionicsDeviceInfo(
+                    mac: mac, serial: serial, softwareRevision: "", protocolGeneration: .v3, region: .unknown
+                ),
+                peripheralID: peripheral,
+                serial: serial
+            )
+        }
+        let peripheral = try #require(UUID(uuidString: "11111111-2222-3333-4444-555555555501"))
+        let previous = try #require(UUID(uuidString: "11111111-2222-3333-4444-555555555502"))
+        var state = SibionicsKit.CGMManagerState()
+        state.sensors.adopt(record(mac: "AA:BB:CC:DD:EE:01", serial: "SYNSER00A1B2", peripheral: previous))
+        state.sensors.adopt(record(mac: "AA:BB:CC:DD:EE:02", serial: "SYNSER00C3D4", peripheral: peripheral))
+        let redactor = Self.redactor(rawState: state.rawValue, plugin: "SibionicsCGMManager")
+
+        for (input, identifier) in [
+            ("disconnected \(peripheral.uuidString) (orderly)", peripheral.uuidString),
+            ("connected \(previous.uuidString) mtu=512", previous.uuidString),
+            ("mac AA:BB:CC:DD:EE:02 seen", "AA:BB:CC:DD:EE:02"),
+            ("mac AABBCCDDEE01 seen", "AABBCCDDEE01"),
+            ("nfc serial=SYNSER00C3D4", "SYNSER00C3D4"),
+            ("device info: serial …C3D4 firmware 1", "C3D4"),
+            ("discard sensor (mac=…EE01)", "EE01"),
+            (state.debugDescription, "EE02"),
+            (state.debugDescription, peripheral.uuidString)
+        ] {
+            let output = redactor.redact(input)
+            #expect(input.contains(identifier), "\(input)")
+            #expect(!output.localizedCaseInsensitiveContains(identifier), "\(output)")
+            #expect(output.contains("<device-") || output.contains("<cgm-serial-"), "\(output)")
+        }
+        #expect(redactor.redact("GATT write 7 B, seq=17406 C3D4") == "GATT write 7 B, seq=17406 C3D4")
     }
 
     @Test("Remote command senders and Eversense fleet secrets are replaced in transit") func inTransit() {

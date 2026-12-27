@@ -20,7 +20,8 @@ import UIKit
         "G7SensorKit.G7CGMManager": "G7CGMManager",
         "AccuChekKit.AccuChekCgmManager": "AccuChek",
         "EversenseKit.EversenseCGMManager": "EversenseKit",
-        "SyaiKit.SyaiCGMManager": "SyaiCGMManager"
+        "SyaiKit.SyaiCGMManager": "SyaiCGMManager",
+        "SibionicsKit.SibionicsCGMManager": "SibionicsCGMManager"
     ]
 
     // MARK: - Integrity

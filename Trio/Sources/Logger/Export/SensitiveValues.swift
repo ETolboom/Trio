@@ -65,6 +65,15 @@ struct SensitiveValues {
             (["sensors", "activeMAC"], .device),
             (["sensors", "pendingBind", "mac"], .device)
         ],
+        "SibionicsCGMManager": ["active", "previous"].flatMap { sensor in
+            [
+                (["sensors", sensor, "deviceInfo", "mac"], .device),
+                (["sensors", sensor, "deviceInfo", "serial"], .cgmSerial),
+                (["sensors", sensor, "serial"], .cgmSerial),
+                (["sensors", sensor, "peripheralID"], .device),
+                (["sensors", sensor, "registrationKey"], .secret)
+            ]
+        } + [(["lowBatteryTransmitter"], .device), (["registrationKey"], .secret)],
         "LibreLoopCGMManager": [
             (["sensorSerial"], .cgmSerial),
             (["bleAddress"], .device),
@@ -172,6 +181,19 @@ struct SensitiveValues {
             let pump = state["pumpState"] as? [String: Any]
             add((pump?["derivedSecret"] as? Data)?.base64EncodedString(), .secret)
             add((pump?["serverNonce"] as? Data)?.base64EncodedString(), .secret)
+        case "SibionicsCGMManager":
+            // The kit logs a MAC or serial as "…" and its last four characters, which is also what pairing asks for
+            for sensor in ["active", "previous"] {
+                for mac in Self.strings(at: ["sensors", sensor, "deviceInfo", "mac"], in: state) {
+                    add(mac.replacingOccurrences(of: ":", with: ""), .device)
+                    add(SibionicsRedact.mac(mac), .device)
+                }
+                for path in [["deviceInfo", "serial"], ["serial"]] {
+                    for serial in Self.strings(at: ["sensors", sensor] + path, in: state) {
+                        add(SibionicsRedact.mac(serial), .cgmSerial)
+                    }
+                }
+            }
         case "LibreLoopCGMManager":
             // The sensor advertises its MAC without colons; receiver IDs log as a little-endian UInt32
             add((state["bleAddress"] as? String)?.replacingOccurrences(of: ":", with: "").uppercased(), .device)
